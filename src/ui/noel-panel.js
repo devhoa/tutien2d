@@ -3,6 +3,7 @@ import { goc } from '../core/build.js';
 import { noelEnabled, spawnNoelBoss, noelBossDown, noelTest } from '../game/noel.js';
 import { every } from '../core/ticker.js';
 import { refreshManagedEvents, managedEvent } from '../net/events.js';
+import { noelState, noelBuy } from '../net/noel.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -23,7 +24,8 @@ export function createNoelPanel(game) {
   const body = el('div', 'noel-body'), msg = el('div', 'noel-msg'); root.append(head, body, msg); document.body.append(root);
   addEventListener('p2d-events-updated', () => { if (!root.hidden) render(); });
 
-  function render() {
+  let shopState = null, shopBusy = false;
+  async function render() {
     body.replaceChildren();
     const remote = managedEvent('noel'), active = noelEnabled(game);
     let status = active ? 'Đang mở' : 'Đang tắt';
@@ -35,10 +37,44 @@ export function createNoelPanel(game) {
     const copy = el('div'); copy.append(el('b', null, C.title), el('small', null, status), el('p', null, active ? 'Có thể xem boss theo khung giờ 20:30–21:00.' : 'Bật sự kiện bằng cột enabled trong hàng noel của bảng p2d_event.'));
     hero.append(img, copy); body.append(hero);
 
-    const notice = el('section', 'noel-card');
-    notice.append(el('b', null, 'Phần thưởng Noel đang tạm khóa'));
-    notice.append(el('small', null, 'Game đã xóa Chuông Tuyết, quà, nhiệm vụ tích lũy và bảng xếp hạng lưu cục bộ. Các phần này sẽ chỉ mở lại sau khi chuyển xử lý sang máy chủ.'));
-    body.append(notice);
+    if (active) {
+      try { shopState = await noelState(); }
+      catch { shopState = null; }
+    } else shopState = null;
+
+    if (active && shopState) {
+      const wallet = el('section', 'noel-card noel-wallet');
+      wallet.append(el('b', null, `🔔 Chuông Tuyết: ${shopState.bells}`));
+      wallet.append(el('small', null, `Nhiệm vụ ngày được máy chủ xác nhận: +${shopState.task_reward} Chuông Tuyết mỗi nhiệm vụ. Đã nhận hôm nay ${shopState.earned_today}/${shopState.daily_cap}.`));
+      wallet.append(el('small', null, 'Hoàn thành và nhận nhiệm vụ ở mục Hệ Thống → Nhiệm vụ hằng ngày. Chuông và giới hạn được lưu trên máy chủ.'));
+      body.append(wallet);
+
+      for (const product of shopState.shop || []) {
+        const card = el('section', 'noel-card noel-product');
+        const title = el('div', 'noel-shop-title');
+        title.append(el('span', 'noel-shop-icon', '🎁'), el('b', null, product.name));
+        card.append(title, el('small', null, product.desc), el('small', null, `Giá: ${product.cost} Chuông Tuyết.`));
+        const buy = el('button', 'mini primary', shopBusy ? 'Đang xử lý…' : 'Đổi quà');
+        buy.disabled = shopBusy || shopState.bells < product.cost;
+        buy.onclick = async () => {
+          shopBusy = true; msg.textContent = 'Đang đổi quà trên máy chủ…'; render();
+          try {
+            const result = await game.cloud.run(() => noelBuy(product.id));
+            msg.textContent = `Đã đổi quà. Còn ${result.bells} Chuông Tuyết. Mở Thư để nhận.`;
+          } catch (error) {
+            const why = String(error?.message || error);
+            msg.textContent = why.includes('thieu_chuong') ? 'Bạn chưa đủ Chuông Tuyết.' : 'Máy chủ chưa đổi được quà, thử lại sau.';
+          } finally { shopBusy = false; await render(); }
+        };
+        card.append(buy); body.append(card);
+      }
+      if (!shopState.shop?.length) body.append(el('section', 'noel-card noel-empty', 'Máy chủ chưa cấu hình quầy đổi quà.'));
+    } else {
+      const notice = el('section', 'noel-card');
+      notice.append(el('b', null, active ? 'Không tải được dữ liệu Noel từ máy chủ' : 'Sự kiện Noel đang tắt'));
+      notice.append(el('small', null, active ? 'Kết nối lại rồi mở bảng sự kiện lần nữa.' : 'Bật sự kiện bằng cột enabled trong hàng noel của bảng p2d_event.'));
+      body.append(notice);
+    }
 
     if (active && noelTest()) {
       const button = el('button', 'mini primary', 'Gọi boss thử');
