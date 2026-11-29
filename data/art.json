@@ -15655,6 +15655,18 @@
    "top": 111,
    "note": "Bộ Quái Mới #43 Ma Tôn (SpriteCook 16/11/2026): dung, danh"
   },
+  "mob.ma-vuong-tuan-loc": {
+   "file": "assets/art/event-noel-ma-vuong-tuan-loc-sprite.png",
+   "v": "f2d76f10",
+   "w": 1312,
+   "h": 1199,
+   "frames": 1,
+   "anchor": [656, 1180],
+   "scale": 0.06,
+   "anim": {"dung": [0, 1], "di": [0, 1], "danh": [0, 1], "hit": 0, "fps": 1},
+   "top": 1180,
+   "note": "Ma Vương Tuần Lộc: ảnh toàn thân, chuyển động boss xử lý trong renderer để giữ hình ổn định"
+  },
   "mob.moc-linh": {
    "file": "assets/art/qm-moc-linh.png",
    "v": "3ac96c4d",

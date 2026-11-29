@@ -1,0 +1,23 @@
+.noel-panel { z-index: 70; display: flex; flex-direction: column; gap: 8px; }
+.noel-panel[hidden] { display: none; }
+.noel-tabs { display: flex; gap: 5px; overflow-x: auto; flex: 0 0 auto; }
+.noel-tabs button { flex: 1 0 auto; min-height: 32px; border: 1px solid #6bbde0; border-radius: 8px; color: #d9f5ff; background: linear-gradient(#234d73, #122743); padding: 4px 8px; font: 700 12px var(--f-body, system-ui); }
+.noel-tabs button.on { border-color: #ffe27a; color: #fff2b2; background: linear-gradient(#81543c, #382443); }
+.noel-body { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+.noel-card { display: flex; flex-direction: column; gap: 5px; padding: 9px; border: 1px solid #547ca6; border-left: 3px solid #65dafa; border-radius: 9px; color: #e5f7ff; background: linear-gradient(135deg, rgba(16,43,75,.98), rgba(31,25,57,.98)); }
+.noel-card > b { color: #ffe39a; font-size: 14px; }
+.noel-card small { color: #c9d8ef; font-size: 12px; line-height: 1.35; }
+.noel-card .mini { align-self: flex-start; min-height: 32px; margin-top: 3px; }
+.noel-hero { min-height: 112px; display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #75d8fa; border-radius: 12px; background: radial-gradient(ellipse at top right, #245683, #171b3c 70%); }
+.noel-hero img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+.noel-hero b { color: #8ee8ff; font-size: 17px; }
+.noel-hero small { display: block; color: #f4d790; margin: 4px 0; }
+.noel-hero p { margin: 4px 0 0; color: #fff; font-size: 12px; }
+.noel-code-row { display: flex; gap: 6px; margin-top: 4px; }
+.noel-code-row input { min-width: 0; flex: 1; color: #fff; background: #0b1830; border: 1px solid #547ca6; border-radius: 7px; padding: 6px; }
+.noel-shop-title { min-height: 52px; display: flex; align-items: center; gap: 10px; }
+.noel-shop-icon { flex: 0 0 52px; width: 52px; height: 52px; object-fit: contain; image-rendering: pixelated; }
+.noel-shop-title b { color: #ffe39a; font-size: 14px; }
+.noel-empty { text-align: center; color: #c9d8ef; }
+.noel-msg { min-height: 16px; color: #ffe27a; font-size: 12px; text-align: center; }
+@media (max-width: 480px) { .noel-hero img { width: 76px; height: 76px; } .noel-hero b { font-size: 15px; } }

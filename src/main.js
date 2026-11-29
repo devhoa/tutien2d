@@ -46,7 +46,6 @@ import { createFeedback } from './ui/feedback-panel.js';
 import { createCskh } from './ui/cskh.js';
 import { createInbox } from './ui/inbox-panel.js';
 import { createProfile } from './ui/profile-panel.js';
-import { createReferral } from './ui/referral-panel.js';
 import { createNotice } from './ui/notice-panel.js';
 import { createFaq } from './ui/faq-panel.js';
 import { createHeThong } from './ui/he-thong.js';
@@ -108,6 +107,7 @@ import { createSapXep } from './ui/sap-xep.js';
 import { gemIcon } from './ui/gem-icon.js';
 import { spriteIcon } from './ui/sprite-icon.js';
 import { createMangLeave } from './ui/mang-leave.js';
+import { createNoelPanel } from './ui/noel-panel.js';
 import { startAnalyticsHook } from './game/analytics-hook.js';
 import { startHinhBao } from './game/hinh-bao.js';   // hình tải hỏng thì máy báo về bảng lỗi (26/11/2026)
 import { hcData } from './game/he-chien.js';
@@ -142,6 +142,7 @@ async function boot() {
   createTopupPanel(game);
   createGuildPanel(game);
   createMenuPanel(game);   // nút Menu: mọi chức năng, phó bản (data/menu.json)
+  createNoelPanel(game);   // Lễ hội Tuyết local test (?noel-test=1), src/game/noel.js
   leHoi(game);
   createFeed(game);   // linh khí, Linh Thạch, nhặt đồ: cột thông báo bên trái   // khung giao diện đổi đèn theo mùa lễ hội (style-khung.css)
   gridCards(game);   // thẻ trong các bảng hiện thành lưới ô như túi đồ, chạm ô xem chi tiết
@@ -153,7 +154,7 @@ async function boot() {
   createZalo(game);   // nút nhóm Zalo cạnh nút quay clip (data/community.json)
   createFeedback(game);   // nút ẩn Báo lỗi, Đề xuất cho chỗ cũ bấm hộ: mở CSKH (src/ui/cskh.js)
   createProfile(game);   // chạm tên ở bảng xếp hạng: hồ sơ, nút So tài (data/duel.json)
-  createReferral(game); startReferral(game);   // sự kiện giới thiệu nhận ngọc (data/referral.json)
+  startReferral(game);   // giữ phần theo dõi giới thiệu ở nền; bảng sự kiện giới thiệu cũ đã được thay bằng bảng Noel
   game.openFame = () => { game.closeAll?.(); game.rankKind?.('qtv'); game.openSocial?.('rank'); };   // bảng vinh danh góp ý cũ đã thay bằng Bảng quản trị viên (Xếp hạng)
   createDunResult(game);   // bảng kết quả bí cảnh: ô vuông đồ thu được, Tiếp tục / Càn quét / Thoát
   createHeThong(game);   // Hệ Thống Tu Tiên đi theo ký chủ (data/he-thong.json)

@@ -24,13 +24,14 @@ export function drawMobSprite(ctx, game, m, t, wind) {
   const sc = spr.scale || 1;
   m.top = (spr.top ?? spr.anchor[1]) * sc - 2;   // đỉnh hình: thanh máu, sao choáng đặt trên đó (Bộ Quái Mới khai top: chân tới đỉnh đầu, khung có chừa trống)
   if (Math.abs(m.fx || 0) > 0.2) m.lookX = Math.sign(m.fx);
-  const { f, bob = 0, lean = 0 } = spr.anim ? animFrame(game, spr, m, t) : spr.acts ? actFrame(m, t, wind) : spr.atk ? { f: wind ? 1 : 0, bob: Math.floor(t * 2 + (m.uid || 0) * 0.37) % 2 } : mobFrame(spr, m, t);   // Bộ Quái Mới / ảnh AI 5 dáng / 2 khung đứng, ra đòn
+  const pose = m.id === 'ma-vuong-tuan-loc' ? noelBossPose(game, m, t) : spr.anim ? animFrame(game, spr, m, t) : spr.acts ? actFrame(m, t, wind) : spr.atk ? { f: wind ? 1 : 0, bob: Math.floor(t * 2 + (m.uid || 0) * 0.37) % 2 } : mobFrame(spr, m, t);
+  const { f, bob = 0, lean = 0, ox = 0, oy = 0, sx = 1, sy = 1 } = pose;
   ctx.save();
   const jo = joltOff(game, m.jolt);   // vừa trúng đòn của mình: giật lùi rồi rung tại chỗ trong lúc khựng (src/game/hit-feel.js)
   if (game.hit2) m.tone ??= spriteTone(spr, im);   // bản ra đòn mới: màu chính của hình, vụn văng lúc chết đúng màu con quái
   const lu = m.lun ? lungeOff(game, m) : 0, tg = lu ? m.tgt || game.player : null, td = tg ? Math.hypot(tg.x - m.x, tg.y - m.y) || 1 : 1;   // quái đánh gần: lùi lấy đà rồi chồm tới mục tiêu (src/game/hurt-feel.js)
-  ctx.translate(m.x + (jo ? m.jolt.x * jo : 0) + (lu ? (tg.x - m.x) / td * lu : 0), m.y + 1 - bob + (jo ? m.jolt.y * jo : 0) + (lu ? (tg.y - m.y) / td * lu : 0));
-  ctx.scale((m.lookX || 1) * sc, sc);
+  ctx.translate(m.x + ox + (jo ? m.jolt.x * jo : 0) + (lu ? (tg.x - m.x) / td * lu : 0), m.y + 1 - bob + oy + (jo ? m.jolt.y * jo : 0) + (lu ? (tg.y - m.y) / td * lu : 0));
+  ctx.scale((m.lookX || 1) * sc * sx, sc * sy);
   if (wind && !spr.acts && !spr.anim) ctx.scale(1.12, 0.9);   // lấy đà trước khi đánh (hình 5 dáng, Bộ Quái Mới đã có khung lấy đà)
   ctx.imageSmoothingEnabled = false;
   if (!game.topPass) drawShadowFrame(ctx, spr, im, f);   // bóng đổ theo dáng (sprites.js); lượt vẽ đè lên vệt chém thì không đổ bóng lần hai
@@ -46,6 +47,30 @@ export function drawMobSprite(ctx, game, m, t, wind) {
 // đòn xong chạy nốt theo đồng hồ quái m.ak (src/game/mobs.js). Boss đang lao: giữ khung chạm; gọi lửa rơi (m.cast): chạy trọn đòn. Quái của đội
 // trưởng chỉ biết bận / rảnh: tính từ lúc thấy đổi. Lượt vẽ đè sau vệt chém (topPass) không tính lại đi / đứng.
 const BUSY = { windup: 1, slash: 1, nova: 1, charge: 1 }, LEAN = 0.12;
+function noelBossPose(game, m, t) {
+  if (!game.topPass) {
+    if (Math.abs(m.x - (m.aPx ?? m.x)) + Math.abs(m.y - (m.aPy ?? m.y)) > 0.04) m.aMvT = t;
+    m.aPx = m.x; m.aPy = m.y;
+  }
+  const moving = t - (m.aMvT ?? -9) < 0.18, wave = t * (moving ? 12 : 3) + (m.uid || 0);
+  let bob = moving ? Math.abs(Math.sin(wave)) * 1.8 : Math.sin(wave) * 1.1;
+  let ox = moving ? Math.cos(wave) * 0.8 : 0, oy = 0, sx = 1 + Math.sin(t * 2.4) * 0.012, sy = 1 - Math.sin(t * 2.4) * 0.012;
+  let lean = moving ? Math.sign(m.fx || m.lookX || 1) * 0.035 : 0;
+  const ak = m.ak ?? t;
+  if (BUSY[m.state]) {
+    if (m.state === 'windup') {
+      const dur = m.def.windup || 0.5, k = Math.max(0, Math.min(1, m.tele ? m.tele.k : m.t / dur));
+      sx *= 1 - 0.07 * k; sy *= 1 + 0.05 * k; oy = -1.5 * k; lean = -Math.sign(m.fx || m.lookX || 1) * 0.06 * k;
+    } else {
+      const dir = Math.sign(m.fx || m.lookX || 1);
+      sx *= 1.08; sy *= 0.94; ox += dir * 3.5; oy -= 1; lean = dir * 0.09;
+    }
+  } else if (m.cast != null && ak >= m.cast && ak - m.cast < 0.5) {
+    const k = (ak - m.cast) / 0.5;
+    sx *= 0.96 + 0.12 * k; sy *= 1.04 - 0.08 * k; oy -= 1.5 * Math.sin(k * Math.PI);
+  }
+  return { f: 0, bob, lean, ox, oy, sx, sy };
+}
 function animFrame(game, spr, m, t) {
   const A = spr.anim, fps = A.fps || 8, [a0, an] = A.danh, h = A.hit, ak = m.ak ?? t;
   if (m.state !== m.aSt) { if (BUSY[m.aSt] && !BUSY[m.state]) m.aRa = ak; m.aSt = m.state; m.aS0 = ak; }
@@ -59,8 +84,11 @@ function animFrame(game, spr, m, t) {
     const k = m.tele ? m.tele.k : m.remote ? (ak - m.aS0) / dur : m.t / dur;
     return { f: a0 + Math.max(0, Math.min(h, Math.floor(k * h + 0.5))) };
   }
-  if (m.cast != null && ak - m.cast < an / fps) return { f: a0 + Math.max(0, Math.floor((ak - m.cast) * fps)) };
-  if (m.aRa != null && ak - m.aRa < (an - h) / fps) return { f: a0 + h + Math.floor((ak - m.aRa) * fps) };
+  const castT = m.cast == null ? -1 : ak - m.cast;
+  if (castT >= 0 && castT < an / fps) return { f: a0 + Math.min(an - 1, Math.floor(castT * fps)) };
+  const rec = A.xong || [a0 + h, an - h];
+  const recT = m.aRa == null ? -1 : ak - m.aRa;
+  if (recT >= 0 && recT < rec[1] / fps) return { f: rec[0] + Math.min(rec[1] - 1, Math.floor(recT * fps)) };
   const mv = t - (m.aMvT ?? -9) < 0.15, c = mv && A.di ? A.di : A.dung;
   if (!game.topPass) m.aLn = (m.aLn || 0) + ((mv && !A.di ? 1 : 0) - (m.aLn || 0)) * 0.15;
   return { f: c[0] + Math.floor(t * fps + (m.uid || 0) * 2.9) % c[1], lean: (m.aLn || 0) * LEAN };

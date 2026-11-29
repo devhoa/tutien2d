@@ -11,6 +11,17 @@
   "points": "Điểm: quái thường +{mob}, quái hiếm +{rare}, trùm +{boss}.", "pts_now": "Điểm tuần này: {n}.",
   "ms_title": "Mốc {pts} điểm săn yêu", "ms_have": "Đã có {n}/{pts} điểm", "ms_got": "Đã nhận thưởng", "ms_ok": "Đủ điểm, bấm nhận!", "ms_reward": "Thưởng: {r}."
  },
+ "noel": {
+  "title": "Lễ Hội Tuyết · Cứu Lễ Hội Noel",
+  "from": "2026-12-19",
+  "to": "2026-12-25",
+  "boss_name": "Ma Vương Tuần Lộc",
+  "boss_id": "ma-vuong-tuan-loc",
+  "boss_from_min": 1230,
+  "boss_to_min": 1260,
+  "boss_hp": 18000,
+  "boss_atk": 30
+ },
  "tong_mon": {
   "_note": "Sự kiện Nhập Tông Môn (chủ dự án 24/11/2026 00:32: \"Sự kiện thì mở sự kiện mới, tham gia tông môn bất kỳ là nhận được trang phục này. Trang phục cũng xuất hiện trong cửa hàng thời trang nhưng không mua được mà chỉ nhận thông qua event\"). Đang ở tông môn bất kỳ (xin vào được duyệt hay tự lập) thì bấm Nhận ở bảng Sự kiện: máy chủ (p2d_sk_tm_nhan, migration 20261124010000_p2d_bo_moi_17_19.sql) kiểm p2d_bang_tv, ghi một lần vào p2d_su_kien_nhan (ma), gửi mỗi bộ trong outfits một thư quà (ly_do sk_tong_mon); nhận thư thì máy chủ ghi bộ vào outfits. Đổi outfits / ma thì đổi cả hàm máy chủ (tools/check.mjs so). Tiệm thời trang hiện các bộ này; 01:29 chủ dự án cho bán thêm 10 Tiên Ngọc mỗi bộ (data/topup.json → shop, noi thoi-trang).",
   "ma": "tm_trang_phuc",
