@@ -29,7 +29,7 @@ export function createNoelPanel(game) {
     body.replaceChildren();
     const remote = managedEvent('noel'), active = noelEnabled(game);
     let status = active ? 'Đang mở' : 'Đang tắt';
-    if (remote) status = active ? 'Đang mở theo công tắc Supabase' : remote.enabled ? 'Đã bật nhưng chưa đến/đã qua lịch' : 'Đang tắt trong Supabase';
+    if (remote) status = active ? 'Đang mở theo công tắc máy chủ' : remote.enabled ? 'Đã bật nhưng chưa đến/đã qua lịch' : 'Đang tắt trên máy chủ';
     if (noelTest()) status = 'Đang ở chế độ thử hình ảnh localhost';
 
     const hero = el('div', 'noel-hero'), img = el('img');
