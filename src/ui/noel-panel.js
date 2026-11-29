@@ -72,7 +72,7 @@ export function createNoelPanel(game) {
     } else {
       const notice = el('section', 'noel-card');
       notice.append(el('b', null, active ? 'Không tải được dữ liệu Noel từ máy chủ' : 'Sự kiện Noel đang tắt'));
-      notice.append(el('small', null, active ? 'Kết nối lại rồi mở bảng sự kiện lần nữa.' : 'Bật sự kiện bằng cột enabled trong hàng noel của bảng p2d_event.'));
+      notice.append(el('small', null, active ? 'Kết nối lại rồi mở bảng sự kiện lần nữa.' : 'Bật sự kiện bằng cột enabled trong hàng noel ở bảng quản lý sự kiện.'));
       body.append(notice);
     }
 
