@@ -30,7 +30,22 @@ await ctx.addInitScript(() => { setInterval(() => { const g = window.__game; if 
 await ctx.addInitScript(`window.__FAKE = ${JSON.stringify(FAKE)}`);
 await ctx.addInitScript(() => { const D = Date, off = new D(window.__FAKE) - D.now();
   class F extends D { constructor(...a) { if (!a.length) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } } window.Date = F; });
-await ctx.route(/supabase-js/, r => r.abort());   // chơi không mạng, không đụng máy chủ thật
+// Không abort package ESM: lỗi tải module sẽ dừng toàn bộ app trước màn đăng nhập.
+// Thay bằng client offline giả để bài chơi không gọi mạng thật nhưng vẫn nạp đủ module.
+await ctx.route(/supabase-js/, r => r.fulfill({ status: 200, contentType: 'application/javascript', body: `
+  const empty = { data: null, error: { message: 'offline in playtest' } };
+  export function createClient() {
+    const channel = { on() { return this; }, subscribe() { return this; }, send: async () => empty, track: async () => empty, presenceState: () => ({}), unsubscribe: async () => 'ok' };
+    const query = new Proxy({}, { get: (_, k) => k === 'then' ? undefined : (..._args) => query });
+    return {
+      auth: { getSession: async () => ({ data: { session: null }, error: null }), getUser: async () => ({ data: { user: null }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), refreshSession: async () => ({ data: { session: null }, error: null }),
+        signInWithPassword: async () => empty, signInWithOAuth: async () => empty, signOut: async () => ({ error: null }) },
+      rpc: async () => empty, from: () => query, functions: { invoke: async () => empty }, storage: { from: () => query },
+      channel: () => channel, removeChannel: async () => 'ok', realtime: { setAuth: async () => {} }
+    };
+  }
+` }));
 const p = await ctx.newPage(), errs = [], browserLogs = [], failedRequests = [];
 p.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n')[1]?.trim()));
 p.on('console', m => { if (m.type() === 'error') browserLogs.push(m.text()); });
