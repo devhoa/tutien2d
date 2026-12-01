@@ -3,7 +3,7 @@
 //   - trường hồ sơ bị rơi giữa đường (20/11 11:0x: máy chủ phòng bỏ pháp tượng, vũ khí) → mỗi trường trong data/dong-bo.json phải tới máy B;
 //   - mở bảng là ngừng gửi (20/11 17:12) → A mở bảng đứng yên, người vào sau vẫn phải thấy A và nhận tin của A;
 //   - hiệu ứng chỉ máy mình thấy → mỗi nhóm hiệu ứng trong data/dong-bo.json phải tới bộ xem của máy B.
-// Không ra mạng, không chạm máy chủ thật (thư viện Supabase bị chặn, WebSocket phòng do Playwright chặn lại).
+// Không ra mạng, không chạm máy chủ thật (Supabase dùng client giả offline, WebSocket phòng do Playwright chặn lại).
 // Chạy: đứng ở gốc kho (mã nguồn rời) hoặc trong bản đã gói (node tools/goi.mjs _site; cd _site; node ../tools/hai-may.mjs).
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { taoPhongGia } from './cloud/phong-gia.mjs';
+import { mockSupabase } from './cloud/supabase-mock.mjs';
 
 const PORT = +(process.env.PORT || 8794), GOC = resolve(import.meta.dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
@@ -30,7 +31,7 @@ const cho = async (f, ms = 6000, nhip = 100) => { const het = Date.now() + ms; l
 // Một máy khách: khách không tài khoản, mã thử `id`, vào phòng giả; qua lời thoại mở đầu cho vòng game chạy
 async function moMay(id) {
   const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await ctx.route(/supabase-js/, r => r.abort());   // không đụng máy chủ thật
+  await ctx.route(/supabase-js/, mockSupabase);   // client giả offline; vẫn nạp ESM nhưng không đụng máy chủ thật
   await ctx.route(/posthog/, r => r.abort());
   await ctx.routeWebSocket(u => u.pathname.endsWith('/ws'), ws => { phong.noi(ws, id, 'Thử ' + id); });
   const p = await ctx.newPage();

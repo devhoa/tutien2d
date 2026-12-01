@@ -1,12 +1,13 @@
 // Bài chơi thử tự động (chạy trong CI mỗi lần cập nhật): người mới chơi thử không tài khoản, bật Tự hành,
 // giả ngày đang có lễ (mặc định Lễ Bí Ngô 30/10) để bắt lỗi kiểu "lễ làm kẹt truyện". Báo lỗi nếu trang có lỗi
-// JavaScript hoặc truyện không đi tiếp đủ số bước trong thời gian chơi. Không gọi máy chủ thật (chặn thư viện Supabase).
+// JavaScript hoặc truyện không đi tiếp đủ số bước trong thời gian chơi. Không gọi máy chủ thật (dùng client Supabase giả offline).
 // Chạy tay: npm i --no-save playwright && npx playwright install chromium && node tools/playtest.mjs
 // Phục vụ game từ thư mục đang đứng: đứng ở gốc kho là chơi mã nguồn rời; đứng trong bản đã gói (node tools/goi.mjs _site; cd _site;
 // node ../tools/playtest.mjs) là chơi đúng bản sẽ đưa lên (CI chạy cách này từ 20/11/2026).
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { mockSupabase } from './cloud/supabase-mock.mjs';
 
 // 18/11/2026: Thiên Kiếm Tinh dựng lại, cổng bí cảnh ra sau chợ nên đường truyện dài hơn (đo: bước 8 đạt ở giây 131): cho 180 giây để máy CI chậm không trượt oan.
 // Cùng ngày, bản đĩa 128 ô: bước 8 đạt ở giây 130 lúc máy rảnh, giây 156 lúc máy bận việc khác → cho 220 giây (vẫn đòi đủ 8 bước, không lỗi JavaScript).
@@ -32,20 +33,7 @@ await ctx.addInitScript(() => { const D = Date, off = new D(window.__FAKE) - D.n
   class F extends D { constructor(...a) { if (!a.length) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } } window.Date = F; });
 // Không abort package ESM: lỗi tải module sẽ dừng toàn bộ app trước màn đăng nhập.
 // Thay bằng client offline giả để bài chơi không gọi mạng thật nhưng vẫn nạp đủ module.
-await ctx.route(/supabase-js/, r => r.fulfill({ status: 200, contentType: 'application/javascript', body: `
-  const empty = { data: null, error: { message: 'offline in playtest' } };
-  export function createClient() {
-    const channel = { on() { return this; }, subscribe() { return this; }, send: async () => empty, track: async () => empty, presenceState: () => ({}), unsubscribe: async () => 'ok' };
-    const query = new Proxy({}, { get: (_, k) => k === 'then' ? undefined : (..._args) => query });
-    return {
-      auth: { getSession: async () => ({ data: { session: null }, error: null }), getUser: async () => ({ data: { user: null }, error: null }),
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), refreshSession: async () => ({ data: { session: null }, error: null }),
-        signInWithPassword: async () => empty, signInWithOAuth: async () => empty, signOut: async () => ({ error: null }) },
-      rpc: async () => empty, from: () => query, functions: { invoke: async () => empty }, storage: { from: () => query },
-      channel: () => channel, removeChannel: async () => 'ok', realtime: { setAuth: async () => {} }
-    };
-  }
-` }));
+await ctx.route(/supabase-js/, mockSupabase);
 const p = await ctx.newPage(), errs = [], browserLogs = [], failedRequests = [];
 p.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n')[1]?.trim()));
 p.on('console', m => { if (m.type() === 'error') browserLogs.push(m.text()); });
