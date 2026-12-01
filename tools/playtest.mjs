@@ -31,16 +31,19 @@ await ctx.addInitScript(`window.__FAKE = ${JSON.stringify(FAKE)}`);
 await ctx.addInitScript(() => { const D = Date, off = new D(window.__FAKE) - D.now();
   class F extends D { constructor(...a) { if (!a.length) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } } window.Date = F; });
 await ctx.route(/supabase-js/, r => r.abort());   // chơi không mạng, không đụng máy chủ thật
-const p = await ctx.newPage(), errs = [];
+const p = await ctx.newPage(), errs = [], browserLogs = [], failedRequests = [];
 p.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n')[1]?.trim()));
+p.on('console', m => { if (m.type() === 'error') browserLogs.push(m.text()); });
+p.on('requestfailed', r => failedRequests.push(`${r.url()}: ${r.failure()?.errorText || 'failed'}`));
 await p.goto(`http://localhost:${PORT}/?thu=1`);   // ?thu=1: hiện nút chơi thử (người chơi thật không thấy, src/ui/login.js)
 try {
   await p.waitForSelector('#btn-guest:not([disabled])', { timeout: 30000 });
 } catch (e) {
-  console.error('Playtest login diagnostic:', await p.evaluate(() => ({ href: location.href, search: location.search, ready: document.readyState,
-    loadingHidden: document.getElementById('loading')?.hidden, menuHidden: document.getElementById('menu')?.hidden,
+  const state = await p.evaluate(() => ({ href: location.href, search: location.search, ready: document.readyState,
+    loadingHidden: document.getElementById('loading')?.hidden, loadingText: document.getElementById('loading')?.textContent, menuHidden: document.getElementById('menu')?.hidden,
     guestHidden: document.getElementById('btn-guest')?.hidden, guestDisabled: document.getElementById('btn-guest')?.disabled,
-    loginMessage: document.getElementById('login-msg')?.textContent })));
+    loginMessage: document.getElementById('login-msg')?.textContent }));
+  console.error('Playtest login diagnostic:', { ...state, browserLogs, failedRequests });
   throw e;
 }
 await p.waitForTimeout(800);
