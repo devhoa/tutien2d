@@ -252,6 +252,7 @@ body:has(.panel:not([hidden])) #toast, body:has(#bag:not([hidden])) #toast { top
 #skills-list, #cave-list, #pets-list, #daily-list, #achv-list, #guild-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; align-content: start; }
 .skill-card { text-align: left; border: 1px solid var(--line); border-left-width: 4px; border-radius: 7px; background: var(--panel-2); color: var(--ink); padding: 7px 9px; font: 600 12px var(--f-body); }
 .skill-card b { display: block; font-size: 14px; }
+.skill-card b .title-badge { display: inline-block; width: 25px; height: 25px; margin: -4px 5px -6px 0; vertical-align: middle; image-rendering: pixelated; }
 .skill-card small { display: block; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
 .skill-card.locked { opacity: .45; }
 .skill-card.using { background: var(--panel-3); box-shadow: inset 0 0 0 1px rgba(242, 164, 67, .5); }

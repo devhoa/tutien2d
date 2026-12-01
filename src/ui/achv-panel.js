@@ -7,6 +7,7 @@ import { journal } from '../game/journal.js';
 import { outfitLine, linesText } from '../game/beast.js';
 import { tierOf } from '../game/tiers.js';
 import { t } from '../core/i18n.js';   // chữ ghép: dịch theo khuôn
+import { drawTitleBadge, onTitleBadgesReady } from '../render/draw-aura.js';
 
 const $ = id => document.getElementById(id);
 
@@ -51,7 +52,10 @@ export function createAchvPanel(game) {
     if (!own.length) list.append(card('#c8c4d0', 'Chưa có danh hiệu', ['Hoàn thành thành tựu để mở danh hiệu.']));
     for (const id of own) {
       const t = D.titles[id], on = game.save.title === id;
-      list.append(card(t.color, t.name, [(t.weekly ? 'Danh hiệu tuần này. ' : '') + (on ? 'Đang dùng, hiện trên đầu.' : 'Chạm để mang.')], mini(on ? 'Bỏ' : 'Mang', () => setTitle(game, id))));
+      const c = card(t.color, t.name, [(t.weekly ? 'Danh hiệu tuần này. ' : '') + (on ? 'Đang dùng, hiện trên đầu.' : 'Chạm để mang.')], mini(on ? 'Bỏ' : 'Mang', () => setTitle(game, id)));
+      const badge = el('canvas', 'title-badge'); badge.width = 48; badge.height = 48;
+      const paint = () => { if (badge.isConnected) drawTitleBadge(badge.getContext('2d'), t.color, 0, 0, badge.width, badge.height); };
+      c.querySelector('b')?.prepend(badge); list.append(c); onTitleBadgesReady(paint);
     }
   }
 
