@@ -9,6 +9,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 const PORT = 8810, LAN = 2, SAI = /assets\/art\/hero-tp-02\.png$/, THAY = 'assets/art/hero-tp-10.png';
@@ -24,7 +25,8 @@ let hong = 0;
 const thu = (dk, ten) => { console.log(`${dk ? 'ĐẠT ' : 'HỎNG'}  ${ten}`); if (!dk) hong++; };
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/supabase-js|posthog/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
 await ctx.addInitScript(s => { localStorage.setItem('p2d.save.v1:guest', s); },
   JSON.stringify({ step: 52, stepDone: true, mua: 2, map: 'thien-kiem-phong', spawn: 'vao', element: 'hoa', weapon: 'kiem', realm: 0, layer: 5, qi: 0, gioi: 'nam', look: 'nam', flags: { 'dong-phu': true }, visited: { 'thien-kiem-phong': true }, items: {} }));
 const p = await ctx.newPage();

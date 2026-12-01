@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { mockSupabase } from 'cloud/supabase-mock.mjs';
 
 const ROOT = resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8795);
 const MANG = { '4g': { latency: 150, down: 9e6 / 8, up: 2e6 / 8 }, '3g': { latency: 300, down: 1.6e6 / 8, up: 0.75e6 / 8 }, nhanh: null }[process.env.MANG || '4g'];
@@ -25,7 +26,8 @@ const server = createServer(async (req, res) => {
 const { chromium } = await import('playwright');
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-await ctx.route(/supabase-js|posthog/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
 const p = await ctx.newPage(), errs = [];
 p.on('pageerror', e => errs.push(e.message));
 if (MANG) { const cdp = await ctx.newCDPSession(p); await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: MANG.latency, downloadThroughput: MANG.down, uploadThroughput: MANG.up }); }

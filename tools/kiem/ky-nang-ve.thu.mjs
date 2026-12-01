@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 const PORT = 8817;
@@ -27,7 +28,8 @@ thu(BAY.length === 7 && BAY.every(id => KN.chieu[id]?.ve), `bảy kỹ năng đ�
 
 const b = await chromium.launch(), errs = [];
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/supabase-js|posthog/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
 const flags = { ...Object.fromEntries(cfg.season.open_flags.map(f => [f, true])), ...Object.fromEntries(Object.values(KN.hoc).map(h => [h.co, true])) };
 const save = { step: 30, stepDone: true, storyV: 2, mua: 2, name: 'Người Thử Chiêu', map: 'dao-xich-dien', spawn: 'vao', element: 'hoa', weapon: 'kiem', realm: 1, layer: 3, qi: 0, gioi: 'nam', flags,
   knSach: Object.fromEntries(BAY.map(k => [k, [1]])), knO: ['pha-van-thuc', HE.hoa, 'liep-phong-bo'],

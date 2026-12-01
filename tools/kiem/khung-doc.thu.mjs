@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 const PORT = 8797;
@@ -23,7 +24,8 @@ const save = { step: 52, stepDone: true, mua: 2, map: 'thien-kiem-phong', spawn:
 const b = await chromium.launch(), errs = [];
 for (const [w, h, d] of [[1366, 657, 1], [1920, 969, 1], [1517, 683, 1.25]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, locale: 'vi-VN' });
-  await ctx.route(/supabase-js|posthog/, r => r.abort());
+  await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
   await ctx.addInitScript(s => { try { localStorage.setItem('p2d.save.v1:guest', s); } catch { /* không có bộ nhớ */ } }, JSON.stringify(save));
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message));

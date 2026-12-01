@@ -7,6 +7,7 @@
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { mockSupabase } from 'cloud/supabase-mock.mjs';
 
 const SIM_MIN = +(process.env.SIM_MIN || 600), GENDER = +(process.env.GENDER || 0), PORT = 8791, OUT = process.env.OUT || '';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
@@ -19,7 +20,7 @@ const server = createServer(async (req, res) => {
 const { chromium } = await import('playwright');
 const b = await chromium.launch();
 const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
-await p.route(/supabase-js/, r => r.abort());
+await p.route(/supabase-js/, mockSupabase);
 const errs = new Set();
 p.on('pageerror', e => errs.add(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
 await p.goto(`http://localhost:${PORT}/?thu=1`);   // ?thu=1: hiện nút chơi thử (người chơi thật không thấy, src/ui/login.js)

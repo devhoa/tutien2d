@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { taoPhongGia } from '../cloud/phong-gia.mjs';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 
 const PORT = +(process.env.PORT || 8813), GOC = resolve(import.meta.dirname, '../..');
 const H = JSON.parse(readFileSync(join(GOC, 'data/guild.json'), 'utf8')).ho_tong;
@@ -29,7 +30,8 @@ const cho = async (f, ms = 8000, nhip = 100) => { const het = Date.now() + ms; l
 // Một máy khách: khách không tài khoản, mã thử id, vào phòng giả; them: header phòng giả gắn (chức vụ, tinh cầu tông môn)
 async function moMay(id, them) {
   const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-  await ctx.route(/supabase-js|posthog/, r => r.abort());
+  await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
   await ctx.routeWebSocket(u => u.pathname.endsWith('/ws'), ws => { phong.noi(ws, id, 'Thử ' + id, { 'x-power': '5000', ...them }); });
   const p = await ctx.newPage();
   p.on('pageerror', e => loi.push(`[${id}] ${e.message}`));

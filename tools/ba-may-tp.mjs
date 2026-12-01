@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from 'cloud/supabase-mock.mjs';
 
 const GOC = process.cwd(), PORT = +(process.env.PORT || 8796);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
@@ -29,7 +30,7 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
 
 async function moMay(id) {
   const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-  await ctx.route(/supabase-js/, r => r.abort());
+  await ctx.route(/supabase-js/, mockSupabase);
   await ctx.route(/posthog/, r => r.abort());
   await ctx.routeWebSocket(u => u.pathname.endsWith('/ws'), ws => { phong.noi(ws, id, 'Thử ' + id); });
   const p = await ctx.newPage();

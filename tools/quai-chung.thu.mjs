@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { taoPhongGia } from './cloud/phong-gia.mjs';
+import { mockSupabase } from 'cloud/supabase-mock.mjs';
 
 const PORT = +(process.env.PORT || 8795), GOC = resolve(import.meta.dirname, '..');
 const CFG = JSON.parse(readFileSync(join(GOC, 'data/config.json'), 'utf8'));
@@ -42,7 +43,7 @@ const choGame = async (Xs, f, ms) => {
 // Một máy khách (như tools/hai-may.mjs): khách không tài khoản, mã thử `id`, vào phòng giả. bat: bật công tắc quái chung cho máy này.
 async function moMay(id, bat = true) {
   const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await ctx.route(/supabase-js/, r => r.abort());
+  await ctx.route(/supabase-js/, mockSupabase);
   await ctx.route(/posthog/, r => r.abort());
   // mã nguồn rời nạp data/config.json; bản đã gói (tools/goi.mjs) nạp mọi dữ liệu trong data/_all.json
   // công tắc của máy này đặt thẳng (bật / tắt), không dựa vào số trong data/config.json (21/11/2026 công tắc thật đã bật)
