@@ -34,7 +34,15 @@ await ctx.route(/supabase-js/, r => r.abort());   // chơi không mạng, không
 const p = await ctx.newPage(), errs = [];
 p.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n')[1]?.trim()));
 await p.goto(`http://localhost:${PORT}/?thu=1`);   // ?thu=1: hiện nút chơi thử (người chơi thật không thấy, src/ui/login.js)
-await p.waitForSelector('#btn-guest:not([disabled])', { timeout: 30000 });
+try {
+  await p.waitForSelector('#btn-guest:not([disabled])', { timeout: 30000 });
+} catch (e) {
+  console.error('Playtest login diagnostic:', await p.evaluate(() => ({ href: location.href, search: location.search, ready: document.readyState,
+    loadingHidden: document.getElementById('loading')?.hidden, menuHidden: document.getElementById('menu')?.hidden,
+    guestHidden: document.getElementById('btn-guest')?.hidden, guestDisabled: document.getElementById('btn-guest')?.disabled,
+    loginMessage: document.getElementById('login-msg')?.textContent })));
+  throw e;
+}
 await p.waitForTimeout(800);
 await p.tap('#btn-guest');
 await p.waitForFunction(() => window.__game?.save, null, { timeout: 30000 });
