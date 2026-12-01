@@ -84,7 +84,7 @@ import { catchErrors } from './core/catch-errors.js';
 import { createMarketPanel } from './ui/market-panel.js';
 import { startMailCheck } from './game/market.js';
 import { startMangLich } from './game/mang-lich.js';
-import { createTopupPanel } from './ui/topup-panel.js';
+import { createTopupPanel } from './ui/topup-panel.js?v=shop-grid-tn-20261202';
 import { createGuildPanel } from './ui/guild-panel.js';
 import { khWatch } from './game/khai-hoang.js';
 import { createMenuPanel } from './ui/menu-panel.js';

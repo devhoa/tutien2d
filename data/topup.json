@@ -69,6 +69,38 @@
    }
   },
   {
+   "id": "tay-tuy-dan",
+   "label": "Tẩy Tủy Đan ×1",
+   "tn": 80,
+   "give": {
+    "pills": {"tay-tuy-dan": 1}
+   }
+  },
+  {
+   "id": "ngoc-cap-4",
+   "label": "Ngọc cấp 4 ×1 (ngẫu nhiên)",
+   "tn": 70,
+   "give": {"gem_level": 4}
+  },
+  {
+   "id": "ruong-thuong-co",
+   "label": "Rương trang bị Thượng Cổ ×1",
+   "tn": 1200,
+   "give": {"item": "thuong-co"}
+  },
+  {
+   "id": "phap-bao-thuong-co",
+   "label": "Pháp Bảo Thượng Cổ ×1 (ngẫu nhiên)",
+   "tn": 1800,
+   "give": {"phap_bao_grade": "thuong-co"}
+  },
+  {
+   "id": "yeu-vuong-dan",
+   "label": "Yêu Vương Đan ×1",
+   "tn": 50,
+   "give": {"mats": {"yeu-vuong-dan": 1}}
+  },
+  {
    "id": "ao-tp-18",
    "label": "Trang phục Bạch Lang Ma Quân",
    "tn": 10,
@@ -90,7 +122,7 @@
  "_shop_19_11": "Chủ dự án 19/11/2026 13:33: rương Tiên phẩm ra món phẩm Tiên thật (rarity tien, chỉ số cơ bản Tiên), dòng màu ngẫu nhiên như đồ rơi (trước: món Thiên + dòng màu Tiên).",
  "_shop_17_11": "Chủ dự án 17/11/2026 03:51: bỏ 10 Tẩy Luyện Thạch (da-tay) và 3 viên ngọc khảm (ngoc-3) khỏi quầy; Rương trang bị Địa phẩm thành Tiên phẩm, giá giữ 180 (mã ruong-dia giữ nguyên để khớp bảng giá máy chủ p2d_tn_gia): món phẩm Thiên, dòng chỉ số màu Tiên (đỏ, line_tiers bậc 5).",
  "wrong_look": "Bộ này khác giới tính nhân vật",
- "title": "Quầy Tiên Ngọc",
+ "title": "Shop Tiên Ngọc",
  "packs_head": "Gói nạp",
  "shop_head": "Đổi Tiên Ngọc",
  "buy": "Đổi",
@@ -104,7 +136,9 @@
   "rarity": "phẩm {list}",
   "base": "1 trong {n} loại đồ thường, mỗi loại {p}",
   "lines": "dòng chỉ số ngẫu nhiên theo phẩm", "tier": "dòng chỉ số màu {name}",
-  "gem": "mỗi viên là ngọc cấp 1, {list}"
+  "gem": "mỗi viên là ngọc cấp 1, {list}",
+  "gem_level": "ngọc cấp {lv}, mỗi loại {list}",
+  "phap_bao": "mỗi loại pháp bảo phẩm {grade} có tỉ lệ {p}"
  },
  "got": "Nhận: {got}.",
  "limit": "Hết lượt hôm nay",

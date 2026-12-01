@@ -61,11 +61,16 @@ html body #toast::before { display: none !important; }
 #dialog .choices { -webkit-overflow-scrolling: touch; }
 /* Cảnh nhân vật + thú cưỡi + pháp tượng (src/ui/self-hero-view.js): canvas vẽ gấp 2, thu bằng làm mịn cho khỏi rỗ */
 .sv-center > .sv-scene { image-rendering: auto; margin-bottom: 0; }
-/* Pháp bảo dùng mã phẩm riêng (data/phap-bao.json grades: pham, linh, huyen, dia, thien) trùng tên mã cũ của trang bị: [data-o="pham"] của trang bị là
+/* Pháp bảo dùng mã phẩm riêng (data/phap-bao.json grades) trùng một phần tên mã cũ của trang bị: [data-o="pham"] của trang bị là
    khung đen Thượng Cổ (style-ui-icon.css), [data-o="thien"] là khung cam. Chủ dự án 17/11/2026 02:46: "pháp bảo phàm phẩm mà dùng khung Thượng Cổ".
-   Ô pháp bảo (.pbs) lấy khung theo màu phẩm pháp bảo: Phàm khung cơ bản, Linh lục, Huyền lam, Địa tím, Thiên vàng. */
+   Ô pháp bảo (.pbs) lấy khung theo màu phẩm pháp bảo: Phàm cơ bản, Linh lục, Huyền lam, Địa tím, Thiên vàng, Tiên đỏ, Thượng Cổ đen. */
 body .pbs[data-o="pham"] { --o: url("assets/art/ui-nv-o.png") !important; }
+body .pbs[data-o="linh"] { --o: url("assets/art/ui-pc-luc.png") !important; }
+body .pbs[data-o="huyen"] { --o: url("assets/art/ui-pc-lam.png") !important; }
+body .pbs[data-o="dia"] { --o: url("assets/art/ui-pc-tim.png") !important; }
 body .pbs[data-o="thien"] { --o: url("assets/art/ui-pc-vang.png") !important; }
+body .pbs[data-o="tien"] { --o: url("assets/art/ui-pc-do.png") !important; }
+body .pbs[data-o="thuong-co"] { --o: url("assets/art/ui-pc-den.png") !important; }
 /* Ô kiểu trang bị cho lưới linh thú, thú cưỡi, khôi lỗi, thời trang (chủ dự án 19/11/2026 12:47; src/ui/grid-cards.js .gc-eq): khung theo phẩm, không tên, cấp / sao ở góc */
 body .sv .sv-hosted .gc-on:has(> .gc-eq), body .sv .sv-hosted #pets-list.gc-on:has(> .gc-eq) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px !important; width: 100%; }
 body .sv .sv-hosted .gc-tile.gc-eq { position: relative; width: 100% !important; height: auto !important; min-height: 0 !important; aspect-ratio: 1 !important; padding: 0 !important;
