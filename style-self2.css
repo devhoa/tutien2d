@@ -39,13 +39,19 @@ body #btn-atk.has-ico::after, body[data-le] #btn-atk.has-ico::after { background
 .spb-arrow { align-self: center; font-size: 8px; color: #a9a2c8; flex: none; }
 .spb-mi { display: block; width: 18px; height: 18px; flex: none; }
 .spb-mods { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.spb-mod-item { display: grid; grid-template-columns: minmax(0, 1fr) 16px; gap: 2px; min-width: 0; align-items: stretch; }
 .spb-mod { display: grid; grid-template-columns: 18px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 3px; align-items: center; text-align: left; padding: 2px 3px;
-  border: 1px solid #3c3466; border-radius: 4px; background: rgba(30, 26, 52, .85); color: #f0ecff; cursor: pointer; min-width: 0; }
+  border: 1px solid #3c3466; border-radius: 4px; background: rgba(30, 26, 52, .85); color: #f0ecff; cursor: pointer; min-width: 0; width: 100%; }
 .spb-mod .spb-mi { grid-row: 1 / 3; }
 .spb-mod b { font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spb-mod small { font-size: 6.5px; line-height: 1.15; color: #b9b2d8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .spb-mod.on { border-color: #ffd25a; box-shadow: inset 0 0 0 1px rgba(255, 210, 90, .5); }
 .spb-mod.lock { opacity: .5; }
+.spb-mod-info { align-self: center; width: 16px; height: 16px; padding: 0; border: 1px solid #b8add8; border-radius: 50%; background: #28213d; color: #f5eaff; font: 700 10px/14px sans-serif; text-align: center; cursor: pointer; }
+.spb-mod-info:focus-visible { outline: 2px solid #ffd25a; outline-offset: 1px; }
+.spb-mod-detail { display: grid; gap: 3px; }
+.spb-mod-detail b { color: #f5d477; }
+.spb-mod-detail p { margin: 0 0 4px; white-space: normal; }
 .sv-mid.sheet .spb-gb { font-size: 7.5px; color: #b9b2d8; }
 
 /* Dòng báo (#toast) là lời Hệ Thống: hiện giữa màn trong khung xanh Hệ Thống, không nép góc dưới (chủ dự án 12/11/2026 10:57). 18/11/2026 10:03: "đẩy lên cao chút, đang ngắm nhân vật đánh mà nó hiện liên tục, chắn hết cả": lên 25% màn (ngay dưới bảng trên), không che người ở giữa. */

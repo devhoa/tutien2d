@@ -11,6 +11,7 @@ import { pbSell, pbPrice } from '../game/phap-bao-drop.js';
 import { pbQuick } from './self-pb-quick.js';
 import { mungPbUp, mungPbDrill } from './mung-mon.js';
 import { power } from '../game/achieve.js';
+import { hoiNho } from './hoi-nho.js';
 
 const PCT = new Set(['speed', 'atk_pct', 'hp_pct', 'crit', 'crit_dmg', 'cdr', 'dr', 'regen_pct', 'mp_regen']);
 const ico = (game, id, f, cls) => { const i = el('i', cls); i.style.backgroundImage = pbIcon(game, id, f || 0, 48); return i; };
@@ -121,7 +122,8 @@ export function pbSheet(game, st, box, changed, close) {
     for (const [id, m] of Object.entries(M)) {
       if (m.group !== grp) continue;
       const open = modOpen(game, id), inK = it.mods[st.pbK] === id, used = it.mods.slice(0, it.slots).map((y, i) => (y === id ? i + 1 : 0)).filter(Boolean);
-      const c = el('button', 'spb-mod' + (open ? '' : ' lock') + (inK ? ' on' : ''));
+      const item = el('div', 'spb-mod-item'), c = el('button', 'spb-mod' + (open ? '' : ' lock') + (inK ? ' on' : ''));
+      c.type = 'button';
       c.append(ico(game, m.icon, 0, 'spb-ic spb-mi'), el('b', null, m.name + (used.length ? ` ·${used.join(',')}` : '')), el('small', null, open ? `${m.gain} · ${m.lose}` : U.locked.replace('{realm}', modNeed(game, id))));
       c.onclick = () => {
         if (!open) return say(U.locked.replace('{realm}', modNeed(game, id)));
@@ -129,7 +131,22 @@ export function pbSheet(game, st, box, changed, close) {
         if (!inK && st.pbK < it.slots - 1) st.pbK++;
         changed();
       };
-      grid.append(c);
+      const info = el('button', 'spb-mod-info', 'i');
+      info.type = 'button';
+      info.title = 'Xem chi tiết';
+      info.setAttribute('aria-label', `Xem chi tiết: ${m.name}`);
+      info.onclick = () => {
+        const content = el('div', 'spb-mod-detail');
+        content.append(
+          el('b', null, 'Tác dụng'),
+          el('p', null, m.gain),
+          el('b', null, 'Đánh đổi'),
+          el('p', null, m.lose),
+        );
+        void hoiNho(m.name, [{ id: 'close', label: 'Đóng', gold: true }], { content });
+      };
+      item.append(c, info);
+      grid.append(item);
     }
     box.append(grid);
   }
