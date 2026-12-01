@@ -2,7 +2,7 @@
 // 14:35 "Nâng phẩm lò cũng bị ẩn"). Hộp thoại chung (#dialog, src/ui/dialog.js) to và nằm dưới bảng Nhân vật / Túi đồ (z-index 30 < 60), nên các câu hỏi
 // mở từ trong bảng dùng hộp này: nổi giữa màn trên mọi bảng, khung 9 mảnh như bảng Nhân vật (assets/art/ui-nv-khung.png), nút như nút trong bảng.
 // Kiểu ở style-self2.css (.hn…: tệp CSS gốc nên đường dẫn hình đúng cả lúc chạy mã nguồn lẫn bản gói).
-// hoiNho(chu, nut, o): chu: dòng chữ; nut: [{ id, label, desc?, gold?, nho? }] (nho: nút nhỏ hàng dưới, như Thôi); o.ico: hình đặt trước dòng chữ.
+// hoiNho(chu, nut, o): chu: dòng chữ; nut: [{ id, label, desc?, gold?, nho? }] (nho: nút nhỏ hàng dưới, như Thôi); o.ico: hình đặt trước dòng chữ; o.content: nội dung DOM bổ sung.
 // Trả id nút đã bấm; chạm ra ngoài, nút X, phím Esc: null.
 import { el } from './bag-detail.js';
 
@@ -25,6 +25,7 @@ export function hoiNho(chu, nut, o = {}) {
       (n.nho ? duoi : ds).append(b);
     }
     box.append(x, h);
+    if (o.content) box.append(o.content);
     if (ds.childElementCount) box.append(ds);
     if (duoi.childElementCount) box.append(duoi);
     nen.append(box); document.body.append(nen);
