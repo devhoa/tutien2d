@@ -10,7 +10,7 @@
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { mockSupabase } from 'cloud/supabase-mock.mjs';
+import { mockSupabase } from './cloud/supabase-mock.mjs';
 
 const HE = process.env.HE || 'hoa', GENDER = +(process.env.GENDER || 0), SIM_MIN = +(process.env.SIM_MIN || 900);
 const NIGHT = process.env.NIGHT !== '0';   // NIGHT=0: tắt "tối về nhà" của Tự hành để đo giờ đánh quái liên tục

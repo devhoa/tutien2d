@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { mockSupabase } from 'cloud/supabase-mock.mjs';
+import { mockSupabase } from './cloud/supabase-mock.mjs';
 
 const ROOT = resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8795);
 const MANG = { '4g': { latency: 150, down: 9e6 / 8, up: 2e6 / 8 }, '3g': { latency: 300, down: 1.6e6 / 8, up: 0.75e6 / 8 }, nhanh: null }[process.env.MANG || '4g'];

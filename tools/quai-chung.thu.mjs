@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { taoPhongGia } from './cloud/phong-gia.mjs';
-import { mockSupabase } from 'cloud/supabase-mock.mjs';
+import { mockSupabase } from './cloud/supabase-mock.mjs';
 
 const PORT = +(process.env.PORT || 8795), GOC = resolve(import.meta.dirname, '..');
 const CFG = JSON.parse(readFileSync(join(GOC, 'data/config.json'), 'utf8'));

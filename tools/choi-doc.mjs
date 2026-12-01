@@ -7,7 +7,7 @@
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { mockSupabase } from 'cloud/supabase-mock.mjs';
+import { mockSupabase } from './cloud/supabase-mock.mjs';
 
 const SIM_MIN = +(process.env.SIM_MIN || 600), GENDER = +(process.env.GENDER || 0), PORT = 8791, OUT = process.env.OUT || '';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
