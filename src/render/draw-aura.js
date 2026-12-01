@@ -20,7 +20,7 @@ function titleFrameImage() {
   if (!titleFrames) {
     titleFrames = new Image();
     titleFrames.onload = () => { for (const fn of titleFrameWaiters) fn(); titleFrameWaiters.clear(); };
-    titleFrames.src = goc('assets/art/ui-danh-hieu-khung.svg');
+    titleFrames.src = goc('assets/art/ui-danh-hieu-khung.png');
   }
   return titleFrames.complete && titleFrames.naturalWidth ? titleFrames : null;
 }
