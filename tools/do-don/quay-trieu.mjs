@@ -5,12 +5,14 @@
 //   ghép tiếng: python3 -I tools/do-don/ghep-tieng.py <thư mục ra> <thư mục wav> <thư mục mp4>
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { serve } from './may-chu.mjs';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 const PORT = 8773, [out, luu, ngon = ''] = process.argv.slice(2), FPS = 30; mkdirSync(out, { recursive: true });
 const { chromium } = await import('playwright'); const stop = serve(PORT);
 const W = +(process.env.RONG || 390), H = +(process.env.CAO || 844);
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/posthog\.com|supabase\.co|workers\.dev|supabase-js/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog\.com|supabase\.co|workers\.dev/, r => r.abort());
 const FAKE = `
 let diem = 900, bh2 = 7, bh3 = 76, k = 0;
 const SEQ = [

@@ -13,6 +13,7 @@
 // In ra: mỗi lần sang bước một dòng trạng thái, cuối cùng là mọi câu thoại đã hiện theo thứ tự và các cờ truyện đã bật. Không gọi máy chủ thật.
 import { mkdirSync } from 'node:fs';
 import { serve } from './may-chu.mjs';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 const { chromium } = await import('playwright'); const E = process.env, PORT = +(E.PORT || 8797), stop = serve(PORT);
 const out = process.argv[2] || 'thu-nv', THAT = !!E.THAT, START = E.START || '', CANH = (E.CANH || '').split('.').map(Number), MAX = +(process.argv[3] || (THAT ? 1300 : 420)), CU = !!E.CU, KQ = E.KQ || (THAT ? 'thoat' : ''), CHON = +(E.CHON || 0);
 mkdirSync(out, { recursive: true });
@@ -23,7 +24,8 @@ await ctx.addInitScript(() => { setInterval(() => { const g = window.__game; if 
 // Soát truyện (không phải đo độ khó): quái yếu, người không trúng đòn, đặt bằng mã chạy mỗi 0,1 giây trong trang nên còn hiệu lực sau mỗi lần tải lại
 // (vòng chính chỉ chạm tới trang mỗi 0,3–0,5 giây: người chơi thử trần trụi 264 máu bị quái Hắc Phong đánh hai nhát trong khe đó là gục, Tự hành dừng, rút về đả tọa)
 if (!THAT) await ctx.addInitScript(() => { setInterval(() => { const g = window.__game, p = g?.player; if (!p) return; for (const m of g.mobs || []) if (!m.dead && m.hp > 40) m.hp = 40; if (p.hp > 0 && !g.ghost) { p.hp = p.maxHp; p.invT = Math.max(p.invT || 0, 0.3); } }, 100); });
-await ctx.route(/posthog\.com|supabase\.co|workers\.dev|supabase-js/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog\.com|supabase\.co|workers\.dev/, r => r.abort());
 const p = await ctx.newPage(), errs = [];
 p.on('pageerror', e => { errs.push(e.message); console.log('LỖI JS', e.message, (e.stack || '').split('\n')[1]); });
 const ev = (f, a) => p.evaluate(f, a), cho = ms => new Promise(r => setTimeout(r, ms));

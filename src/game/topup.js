@@ -4,6 +4,7 @@
 import { grant } from './daily.js';
 import { owned, grantOutfit } from './fashion.js';
 import { newKey } from './inst.js';
+import { PB, pbAdd } from './phap-bao.js';
 
 const T = game => game.data.topup;
 const DAY = 86400000;
@@ -50,6 +51,7 @@ export async function claimCard(game) {
 }
 
 export const shopOwned = (game, x) => !!x.outfit && !x.nhieu && owned(game, x.outfit);   // nhieu: mua thêm được nhiều bản (chủ dự án 24/11/2026)
+export const shopFull = (game, x) => !!x.give?.phap_bao_grade && (game.save.phapBao?.items?.length || 0) >= (PB(game).drop?.max || 30);
 // Bộ chỉ một giới (fashion only, vd Tử Liềm Y chỉ nữ): người giới khác không mua được (mua thì nhận bản không mặc được)
 export const shopWrongLook = (game, x) => { const o = x.outfit && game.data.fashion.list[x.outfit]?.only; return !!o && o !== versionsLook(game); };
 const versionsLook = game => (game.data.heroes.list[game.save?.look] ? game.save.look : game.data.heroes.default);
@@ -68,11 +70,17 @@ function useTnDay(game, x) {
 
 export async function buyTn(game, id) {
   const x = T(game).shop.find(i => i.id === id), s = game.save;
-  if (!x || shopOwned(game, x) || shopWrongLook(game, x) || tnLeft(game, x) <= 0) return null;
+  if (!x || shopOwned(game, x) || shopWrongLook(game, x) || shopFull(game, x) || tnLeft(game, x) <= 0) return null;
   if (tn(game) < x.tn) return false;
   if (x.give?.thu_lenh && !game.cloud) return false;   // Thú Lệnh máy chủ giữ (p2d_ht_diem), không mua khi chưa có mạng
   const give = r => {
     if (x.give?.thu_lenh) { useTnDay(game, x); game.persist(); return [`${x.give.thu_lenh} ${game.data.pets.thu_lenh?.name || 'Thú Lệnh'}` + (game.thuLenh != null ? ` (đang có ${game.thuLenh})` : '')]; }
+    if (x.give?.phap_bao_grade) {
+      const D = PB(game), types = Object.keys(D.types), type = types[Math.floor(Math.random() * types.length)];
+      const it = pbAdd(game, type, x.give.phap_bao_grade);
+      game.refreshStats?.(); game.newItems = true; game.persist?.();
+      return [`[${D.grades.find(g => g.id === it.grade)?.name || it.grade}] ${D.types[type]?.name || type}`];
+    }
     if (x.outfit) {   // bộ thời trang: máy chủ trả khoá bản (mua lại bộ đã có là bản thêm 'bộ:giới#xxxxxx', phẩm dòng ngẫu nhiên)
       const k = r?.key || (x.nhieu && owned(game, x.outfit) ? newKey(`${x.outfit}:${versionsLook(game)}`) : null);
       if (k) (s.outfits ??= {})[k] = true; else grantOutfit(game, x.outfit);

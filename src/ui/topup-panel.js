@@ -1,6 +1,7 @@
 // Bảng Quầy Tiên Ngọc (data/topup.json): số dư, thẻ tháng, gói nạp (chưa mở), đổi Tiên Ngọc lấy đồ.
-import { tn, starterGift, cardLeft, cardClaimed, claimCard, buyTn, shopOwned, tnLeft, shopWrongLook } from '../game/topup.js';
-import { giveOdds } from '../game/odds.js';
+import { tn, starterGift, cardLeft, cardClaimed, claimCard, buyTn, shopOwned, tnLeft, shopWrongLook, shopFull } from '../game/topup.js?admin-local-tn-20261202';
+import { giveOdds } from '../game/odds.js?shop-grid-20261202';
+import { goc } from '../core/build.js';
 
 const $ = id => document.getElementById(id);
 
@@ -15,11 +16,50 @@ export function createTopupPanel(game) {
   const T = game.data.topup;
   let note = '';
 
-  function row(title, sub, btn) {
+  function row(title, sub, btn, icon) {
     const r = el('div', 'mk-row'), info = el('div');
+    r.classList.add('tp-row');
+    if (icon && game.data.art.sprites[icon]) {
+      const img = el('img', 'tp-item-icon');
+      img.src = goc(game.data.art.sprites[icon].file); img.alt = ''; img.loading = 'lazy';
+      r.append(img);
+    }
     info.append(el('b', null, title), el('small', null, sub));
     r.append(info); if (btn) r.append(btn);
     return r;
+  }
+  function shopIcon(x) {
+    const g = x.give || {}, S = game.data.art.sprites;
+    const id = g.thu_lenh ? 'ui.ic-thu-lenh'
+      : x.outfit ? (game.data.fashion.list[x.outfit]?.look?.sprite || 'ui.ic-tui')
+      : Object.keys(g.pills || {}).length ? `ui.vk-${Object.keys(g.pills)[0]}`
+      : Object.keys(g.mats || {}).length ? `ui.vk-${Object.keys(g.mats)[0]}`
+      : g.phap_bao_grade ? 'ui.ic-phap-bao'
+      : g.item ? 'ui.vk-ruong-chim'
+      : g.gem || g.gem_level ? 'ui.ic-ngoc'
+      : 'ui.ic-linh-thach';
+    return S[id] ? id : (S['ui.ic-tui'] ? 'ui.ic-tui' : null);
+  }
+  function shopCard(x) {
+    const g = x.give || {}, c = el('article', 'tp-shop-card'), icon = shopIcon(x), spr = icon && game.data.art.sprites[icon];
+    if (spr) { const img = el('img', 'tp-shop-icon'); img.src = goc(spr.file); img.alt = ''; img.loading = 'lazy'; c.append(img); }
+    c.append(el('b', 'tp-shop-name', x.label));
+    const have = shopOwned(game, x), left = tnLeft(game, x);
+    c.append(el('strong', 'tp-shop-price', `${x.tn} ${T.name}`));
+    if (x.per_day) c.append(el('small', 'tp-shop-limit', T.left.replace('{n}', Math.min(left, x.per_day)).replace('{max}', x.per_day)));
+    const action = have ? el('small', 'tp-shop-status', T.owned)
+      : shopWrongLook(game, x) ? el('small', 'tp-shop-status', T.wrong_look)
+      : shopFull(game, x) ? el('small', 'tp-shop-status', 'Túi pháp bảo đã đầy')
+      : left <= 0 ? el('small', 'tp-shop-status', T.limit)
+      : btn(T.buy, async () => {
+        const got = await buyTn(game, x.id);
+        note = got ? T.got.replace('{got}', got.join(', ')) : T.poor;
+        game.sfx(got ? 'pickup' : 'hurt');
+      }, tn(game) < x.tn);
+    action.classList.add('tp-shop-action'); c.append(action);
+    const odds = x.give ? giveOdds(game.data, x.give) : '';
+    if (odds) c.append(el('small', 'tp-shop-odds', odds));
+    return c;
   }
   // Lệnh có thể chờ máy chủ (Tiên Ngọc do máy chủ giữ khi đã đăng nhập): khoá nút trong lúc chờ, lỗi thì báo
   function btn(text, fn, off) {
@@ -42,18 +82,12 @@ export function createTopupPanel(game) {
     if (!T.open) box.append(el('small', 'tp-note', T.closed));
     box.append(el('b', 'tp-head', T.shop_head));
     if (T.rate) box.append(el('small', 'tp-note', T.rate));   // tỉ lệ đổi điểm QTV → Tiên Ngọc (chủ dự án 04/11)
+    const shop = el('div', 'tp-shop-grid');
     for (const x of T.shop) {
       if (x.noi) continue;   // món bán ở quầy khác (noi: thoi-trang = tiệm thời trang, chủ dự án 24/11/2026)
-      const have = shopOwned(game, x), left = tnLeft(game, x);
-      const price = `${x.tn} ${T.name}` + (x.per_day ? ` · ${T.left.replace('{n}', Math.min(left, x.per_day)).replace('{max}', x.per_day)}` : '');
-      box.append(row(x.label, price, have ? el('small', null, T.owned) : shopWrongLook(game, x) ? el('small', null, T.wrong_look) : left <= 0 ? el('small', null, T.limit) : btn(T.buy, async () => {
-        const got = await buyTn(game, x.id);
-        note = got ? T.got.replace('{got}', got.join(', ')) : T.poor;
-        game.sfx(got ? 'pickup' : 'hurt');
-      }, tn(game) < x.tn)));
-      const odds = x.give ? giveOdds(game.data, x.give) : '';   // món may rủi: hiện tỉ lệ ngay dưới, trước khi bấm đổi
-      if (odds) box.append(el('small', 'tp-odds', odds));
+      shop.append(shopCard(x));
     }
+    box.append(shop);
   }
 
   function open() {

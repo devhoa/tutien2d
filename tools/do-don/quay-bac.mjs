@@ -8,6 +8,7 @@
 // Ra: f-0001.jpg… + sfx.json (tiếng theo giờ ảo, ghép bằng ghep-tieng.py) + moc.json (mốc: nhát đầu, con đầu, món đầu… tính bằng giây).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { serve } from './may-chu.mjs';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 const PORT = +(process.env.CONG || 8786);
 const { chromium } = await import('playwright'); const stop = serve(PORT);
 const [out, name, q, secs = '70', dpr = '2'] = process.argv.slice(2), FPS = 60, NMAX = Math.round(+secs * FPS), dir = `${out}/${name}`;
@@ -15,7 +16,8 @@ const STOP_AT = process.env.DUNG || 'g.save.step >= 1', NO_SHOT = process.env.KH
 mkdirSync(dir, { recursive: true });
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +dpr, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/posthog\.com|supabase\.co|workers\.dev|supabase-js/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog\.com|supabase\.co|workers\.dev/, r => r.abort());
 await ctx.addInitScript(h => { let s = h; Math.random = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }, +(process.env.HAT || 20261114));   // HAT=<số>: hạt số ngẫu nhiên khác (thử nhiều lần cho biết kết quả có ổn định không)
 const p = await ctx.newPage(); const errs = [];
 p.on('pageerror', e => { errs.push(e.message); console.log('LỖI JS', e.message, (e.stack || '').split('\n')[1]); });

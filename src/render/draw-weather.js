@@ -45,7 +45,7 @@ function drawNoelMapDecor(ctx, game, screen, t) {
   if ((!noelEnabled(game) && season(game)?.id !== 'dong') || game.map.def.indoor) return;
   const W = screen.w, H = screen.h, z = screen.zoom;
   for (let i = 0; i < 110; i++) {
-    const s = SEED[i], speed = 20 + (i % 7) * 4;
+    const s = SEED[i % SEED.length], speed = 20 + (i % 7) * 4;
     const y = ((s.y * H + t * speed * s.k) % (H + 20) + H + 20) % (H + 20) - 10;
     const x = ((s.x * W + Math.sin(t * 0.55 + i) * 15 * z - screen.camX * 0.04 * z) % W + W) % W;
     const r = Math.max(1.5, Math.min(3.2, (1.2 + (i % 5) * 0.42) * Math.min(1.25, z)));

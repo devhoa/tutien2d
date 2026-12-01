@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 const PORT = 8797;
@@ -22,7 +23,8 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch
 const visited = Object.fromEntries(['thien-kiem-phong', 'thanh-khe', 'dao-xich-dien', 'dao-han-bang'].map(k => [k, true]));
 const save = { step: 52, stepDone: true, mua: 2, map: 'thien-kiem-phong', spawn: 'vao', element: 'moc', weapon: 'kiem', realm: 0, layer: 6, qi: 0, gioi: 'nu',
   flags: { 'dong-phu': true }, visited, lingshi: 2000000, tiem: { toc: 'nhan', goc: { atk_pct: 2 }, cong: {}, max: 2 } };
-await ctx.route(/supabase-js|posthog/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
 await ctx.addInitScript(s => { try { localStorage.setItem('p2d.save.v1:guest', s); } catch { /* không có bộ nhớ */ } }, JSON.stringify(save));
 const p = await ctx.newPage(), errs = [];
 p.on('pageerror', e => errs.push(e.message));

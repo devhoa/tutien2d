@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 const PORT = 8813;
@@ -23,7 +24,8 @@ const thu = (dk, ten) => { console.log(`${dk ? 'ĐẠT ' : 'HỎNG'}  ${ten}`); 
 thu(buoc > 0 && U.san.length >= 6 && U.san.length <= 8 && U.n === 5000, `truyện có nhiệm vụ săn rải (${S.steps[buoc].id}: ${U.san.length} nơi, ${U.n} con)`);
 const b = await chromium.launch(), errs = [];
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/supabase-js|posthog/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
 const flags = Object.fromEntries(cfg.season.open_flags.map(f => [f, true]));
 const save = { step: buoc, stepDone: true, storyV: 2, mua: 2, name: 'Người Thử Săn', map: K0.in, spawn: 'vao', element: 'kim', weapon: 'kiem', realm: 2, layer: 7, qi: 0, gioi: 'nam', flags,
   visited: { 'thien-kiem-phong': true, 'thanh-khe': true, [K0.in]: true }, ht: { intro: 1 }, tiem: { toc: 'nhan', goc: { atk_pct: 3, hp_pct: 3, def_pct: 3 }, cong: {}, max: 2 }, theChat: 'moc-linh' };

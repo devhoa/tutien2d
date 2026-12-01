@@ -8,12 +8,14 @@
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { serve } from './may-chu.mjs';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 const { chromium } = await import('playwright'); const stop = serve(8795);
 const E = process.env, out = process.argv[2] || 'cau-ca.mp4', dir = out.replace(/\.mp4$/i, '') + '-khung', W = +(E.RONG || 480), H = Math.round(W * 844 / 390 / 2) * 2;
 rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/posthog\.com|supabase\.co|workers\.dev|supabase-js/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog\.com|supabase\.co|workers\.dev/, r => r.abort());
 const visited = Object.fromEntries(['thien-kiem-phong', 'thanh-khe', 'dao-xich-dien', 'dao-han-bang'].map(k => [k, true]));
 const save = { step: 52, stepDone: true, mua: 2, map: 'thien-kiem-phong', spawn: 'vao', element: 'thuy', weapon: 'kiem', realm: 2, layer: 3, qi: 0, gioi: 'nu',
   flags: { 'dong-phu': true }, visited, lingshi: 3000000, tiem: { toc: 'nhan', goc: { atk_pct: 2 }, cong: {}, max: 4 } };

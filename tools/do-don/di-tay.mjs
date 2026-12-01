@@ -12,6 +12,7 @@
 //   LUU=<file>: ghi bản lưu lúc đạt điều kiện dừng · NAP=<file>: vào game bằng bản lưu đó (bỏ qua chặng đã đi, ra bãi luôn: mỗi lần đo bãi còn hơn một phút).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { serve } from './may-chu.mjs';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 const PORT = +(process.env.CONG || 8785), E = process.env;
 const { chromium } = await import('playwright'); const stop = serve(PORT);
 const [secs = '1800', q = 'bac=1&qua=1&dau=1'] = process.argv.slice(2), FPS = 60, NMAX = Math.round(+secs * FPS);
@@ -21,7 +22,8 @@ if (QUAY) mkdirSync(QUAY, { recursive: true });
 if (E.ANH) mkdirSync(E.ANH, { recursive: true });
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: QUAY ? 2 : 1, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/posthog\.com|supabase\.co|workers\.dev|supabase-js/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog\.com|supabase\.co|workers\.dev/, r => r.abort());
 await ctx.addInitScript(h => { let s = h; Math.random = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }, +(E.HAT || 20261114));
 if (E.NAP) await ctx.addInitScript(sv => { try { const d = JSON.parse(sv); d.lastSeen = Date.now(); localStorage.setItem('p2d.save.v1:guest', JSON.stringify(d)); } catch { /* không có bộ nhớ */ } }, readFileSync(E.NAP, 'utf8'));   // lastSeen = bây giờ: không cộng linh khí bế quan của quãng thời gian từ lúc ghi bản lưu
 const p = await ctx.newPage(); const errs = [];

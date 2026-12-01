@@ -5,11 +5,13 @@
 //   RONG=<rộng> CAO=<cao>: cỡ màn (mặc định 390 × 844) · TAT=1: để công tắc tắt (mục Triệu hồi phải y như bản đang chạy) · DO=1: chỉ in vị trí khung, sân khấu, nút rồi thoát
 import { readFileSync, mkdirSync } from 'node:fs';
 import { serve } from './may-chu.mjs';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 const PORT = 8771, [out, luu, ngon = ''] = process.argv.slice(2); mkdirSync(out, { recursive: true });
 const { chromium } = await import('playwright'); const stop = serve(PORT);
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: +(process.env.RONG || 390), height: +(process.env.CAO || 844) }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/posthog\.com|supabase\.co|workers\.dev|supabase-js/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog\.com|supabase\.co|workers\.dev/, r => r.abort());
 const FAKE = `
 let diem = 1500, bh2 = 7, bh3 = 41, k = 0;
 const SEQ = [

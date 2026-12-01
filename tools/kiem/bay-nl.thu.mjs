@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 const PORT = 8796;
@@ -25,7 +26,8 @@ const ctx = await b.newContext({ viewport: { width: 384, height: 757 }, hasTouch
 // Bản lưu khách đã qua phần mở đầu (23/11/2026: truyện mở đầu dài ra, hội thoại còn mở thì game dừng cập nhật đồ rơi, bài này trượt lúc được lúc không)
 const save = { step: 52, stepDone: true, mua: 2, map: 'thanh-khe', element: 'moc', weapon: 'kiem', realm: 2, layer: 5, qi: 0, gioi: 'nu',
   visited: { 'thien-kiem-phong': true, 'thanh-khe': true }, tiem: { toc: 'nhan', goc: { atk_pct: 2 }, cong: {}, max: 2 } };
-await ctx.route(/supabase-js|posthog/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog/, r => r.abort());
 await ctx.addInitScript(s => { try { localStorage.setItem('p2d.save.v1:guest', s); } catch { /* không có bộ nhớ */ } }, JSON.stringify(save));
 const p = await ctx.newPage(), errs = [];
 p.on('pageerror', e => errs.push(e.message));

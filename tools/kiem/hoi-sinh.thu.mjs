@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 const PORT = 8797, ANH = process.env.ANH || '';   // ANH=thư mục: chụp ảnh lúc bị hạ
@@ -30,7 +31,8 @@ const b = await chromium.launch();
 let hong = 0;
 const thu = (dk, ten) => { console.log(`${dk ? 'ĐẠT ' : 'HỎNG'}  ${ten}`); if (!dk) hong++; };
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ANH ? 2 : 1, hasTouch: true, isMobile: true, locale: 'vi-VN' });
-await ctx.route(/supabase-js|posthog|supabase\.co|workers\.dev/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
+await ctx.route(/posthog|supabase\.co|workers\.dev/, r => r.abort());
 await ctx.addInitScript(s => { if (!sessionStorage.getItem('thu-da-dat')) { localStorage.setItem('p2d.save.v1:guest', s); sessionStorage.setItem('thu-da-dat', '1'); } }, JSON.stringify(SAVE));
 const errs = [];
 

@@ -12,6 +12,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { mockSupabase } from '../cloud/supabase-mock.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }   // NODE_PATH khi playwright cài chỗ khác
 const S1 = +(process.env.S1 || 120), S2 = +(process.env.S2 || 180), MAP = process.env.MAP || 'dao-xich-dien', PORT = 8793;
@@ -24,7 +25,7 @@ const server = createServer(async (req, res) => {
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 await ctx.addInitScript(() => { const t = setInterval(() => { if (window.__game) { window.__game.khoaBo = true; clearInterval(t); } }, 20); });   // bỏ khoá leo bậc đầu game
-await ctx.route(/supabase-js/, r => r.abort());
+await ctx.route(/supabase-js/, mockSupabase);
 const p = await ctx.newPage(), errs = [];
 p.on('pageerror', e => errs.push(e.message));
 await p.goto(`http://localhost:${PORT}/?thu=1`);

@@ -172,7 +172,7 @@ try {
   need(maps[dm.map]?.demon && maps[dm.map].rooms?.some(r => r.boss) && dm.bosses.every(x => mobs[x.mob]?.ai === 'boss' && x.name) && /^\d{4}-\d\d-\d\d$/.test(dm.epoch) && new Date(dm.epoch + 'T00:00:00Z').getUTCDay() === 1 && dm.need_realm < nRealm && sm.bodies.some(b => b.map === dm.map), 'demon: bản đồ, boss, ngày bắt đầu (thứ Hai) hoặc tinh đồ sai');
   const wl = read('wildlife.json');
   for (const [mp, list] of Object.entries(wl.maps)) for (const [k, n] of list) need(maps[mp] && wl.kinds[k] && n > 0, `wildlife/${mp}: bản đồ hoặc kiểu thú "${k}" sai`);
-  const ev =read('events.json'), giftOk = g => (!g.item || items.rarities.some(r => r.id === g.item)) && (g.tier == null || (g.item && items.line_tiers.list[g.tier])) && Object.keys(g).every(k => ['coins', 'stones', 'gem', 'item', 'tier', 'qi', 'contrib', 'mats', 'pills', 'thu_lenh'].includes(k));   // thu_lenh: Thú Lệnh quầy Tiên Ngọc, máy chủ cộng (22/11/2026)   // tier: màu dòng định sẵn (rương Tiên phẩm, 17/11/2026)
+  const ev =read('events.json'), pbGrades = read('phap-bao.json').grades.map(g => g.id), giftOk = g => (!g.item || items.rarities.some(r => r.id === g.item)) && (g.tier == null || (g.item && items.line_tiers.list[g.tier])) && (g.gem_level == null || Number.isInteger(g.gem_level) && g.gem_level > 0 && g.gem_level <= items.gems.max_level) && (g.phap_bao_grade == null || pbGrades.includes(g.phap_bao_grade)) && Object.keys(g).every(k => ['coins', 'stones', 'gem', 'gem_level', 'gem_level_n', 'item', 'tier', 'qi', 'contrib', 'mats', 'pills', 'thu_lenh', 'phap_bao_grade'].includes(k));   // gem_level: ngọc cấp cố định; thu_lenh: máy chủ cộng; tier: màu dòng định sẵn
   for (const w of ev.weekly) need((w.mul || w.points) && (w.milestones || []).every(m => giftOk(m.give)), `events/${w.id}: thiếu mul/points hoặc thưởng mốc sai`);
   const tp = read('topup.json'), fl = read('fashion.json').list;
   for (const x of tp.shop) need(x.tn > 0 && (x.outfit ? fl[x.outfit]?.from.tn === x.tn : giftOk(x.give)), `topup/${x.id}: giá, thời trang hoặc quà sai`);
@@ -250,12 +250,12 @@ try {
   need(ckm && JSON.stringify(JSON.parse(ckm[1])) === JSON.stringify(cki.rules), 'checkin.rules khác hàm p2d_dd_luat trên máy chủ (supabase/migrations); đổi số thì thêm migration mới');
   need(['m7', 'm28', 'm112'].every(k => cki.names[k] && cki.mail['diem_danh_' + k] && cki.rules[k]?.moi > 0) && cki.mail.diem_danh_ngay && cki.rules.vong > 0, 'checkin: thiếu tên mốc, tiêu đề thư hoặc số ngày mốc');
   // Pháp bảo hạ cấp hoàn Linh Thạch (migration p2d_pb_ha_cap): giá nâng cấp, trần cấp, tỉ lệ hoàn trong hàm máy chủ phải khớp data/phap-bao.json → level
-  { const L = read('phap-bao.json').level, t = lastWith(/function public\.p2d_pb_gia/);
-    if (t) {
-      need(t.includes(`round(${L.base} * power(${L.grow}::numeric, p_lv) * (1 + 0.5 *`), 'phap-bao.json level.base / grow khác hàm p2d_pb_gia trên máy chủ: thêm migration thay hàm');
-      need(t.includes(`v_cap int[] := '{${L.cap.join(',')}}'`), 'phap-bao.json level.cap khác hàm p2d_pb_nang_cap: thêm migration thay hàm');
-      need(t.includes(`floor(${L.refund} * coalesce(v_tra, 0))`), 'phap-bao.json level.refund khác hàm p2d_pb_ha_cap: thêm migration thay hàm');
-      need(JSON.stringify(read('phap-bao.json').grades.map(g => g.id)) === JSON.stringify(['pham', 'linh', 'huyen', 'dia', 'thien']) && t.includes("array['pham', 'linh', 'huyen', 'dia', 'thien']"), 'phap-bao.json grades khác danh sách phẩm trong p2d_pb_gia');
+  { const L = read('phap-bao.json').level, tg = lastWith(/function public\.p2d_pb_gia/), tn = lastWith(/function public\.p2d_pb_nang_cap/), th = lastWith(/function public\.p2d_pb_ha_cap/);
+    if (tg) {
+      need(tg.includes(`round(${L.base} * power(${L.grow}::numeric, p_lv) * (1 + 0.5 *`), 'phap-bao.json level.base / grow khác hàm p2d_pb_gia trên máy chủ: thêm migration thay hàm');
+      need(tn.includes(`v_cap int[] := '{${L.cap.join(',')}}'`), 'phap-bao.json level.cap khác hàm p2d_pb_nang_cap: thêm migration thay hàm');
+      need(th.includes(`floor(${L.refund} * coalesce(v_tra, 0))`), 'phap-bao.json level.refund khác hàm p2d_pb_ha_cap: thêm migration thay hàm');
+      need(JSON.stringify(read('phap-bao.json').grades.map(g => g.id)) === JSON.stringify(['pham', 'linh', 'huyen', 'dia', 'thien', 'tien', 'thuong-co']) && tg.includes("array['pham', 'linh', 'huyen', 'dia', 'thien', 'tien', 'thuong-co']"), 'phap-bao.json grades khác danh sách phẩm trong p2d_pb_gia');
     }
   }
   // Triệu hồi chia bậc (he-thong.json → bac, pool[].b; việc 6 dòng 18a): bậc hợp lệ, tỉ lệ các bậc cộng đủ 100, món bậc báo kênh thế giới có tên; bảng trong
