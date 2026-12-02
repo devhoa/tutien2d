@@ -20,12 +20,17 @@ export function createHopThu(game) {
   };
   function paint() {
     box.replaceChildren();
-    for (const r of ROWS) {
-      const src = document.getElementById(r.id);
-      if (!src) continue;
-      const row = document.createElement('button'); row.className = 'ht-row'; row.dataset.k = r.id; row.textContent = r.label;
+    const rows = [...ROWS];
+    const discord = game.data.community?.discord;
+    if (discord?.on && discord.url) rows.push({ id: 'discord', label: discord.label || 'Discord', href: discord.url });
+    for (const r of rows) {
+      const src = r.href ? null : document.getElementById(r.id);
+      if (!r.href && !src) continue;
+      const row = document.createElement(r.href ? 'a' : 'button'); row.className = 'ht-row'; row.dataset.k = r.id; row.textContent = r.label;
+      if (r.href) { row.href = r.href; row.target = '_blank'; row.rel = 'noopener noreferrer'; }
       const n = hot(r.id); if (n) { const i = document.createElement('i'); i.textContent = n; row.append(i); }
-      row.onclick = () => { box.hidden = true; src.dispatchEvent(r.ev === 'click' ? new MouseEvent('click', { bubbles: true }) : new PointerEvent('pointerdown', { bubbles: true })); };
+      if (src) row.onclick = () => { box.hidden = true; src.dispatchEvent(r.ev === 'click' ? new MouseEvent('click', { bubbles: true }) : new PointerEvent('pointerdown', { bubbles: true })); };
+      else row.onclick = () => { box.hidden = true; };
       box.append(row);
     }
   }
