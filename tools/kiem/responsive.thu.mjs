@@ -55,7 +55,7 @@ async function openGame({ width, height, dpr = 1, mobile = false, name }) {
       for (const e of document.querySelectorAll('.ht-back')) e.hidden = true;
     };
     close();
-    setInterval(close, 250);
+    window.__responsiveDialogTimer = setInterval(close, 250);
   });
   await page.waitForFunction(() => !window.__game.cheMan, null, { timeout: 20000 }).catch(() => {});
   await page.waitForSelector('#bang-tren:not([hidden])', { timeout: 15000 }).catch(() => {});
@@ -64,6 +64,10 @@ async function openGame({ width, height, dpr = 1, mobile = false, name }) {
   await page.waitForTimeout(500);
   const returnGame = page.locator('#hen-mai .m-ok');
   if (await returnGame.count() && await returnGame.isVisible()) await returnGame.click();
+  await page.evaluate(() => {
+    clearInterval(window.__responsiveDialogTimer);
+    delete window.__responsiveDialogTimer;
+  });
   return { ctx, page, name };
 }
 
