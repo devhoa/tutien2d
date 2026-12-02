@@ -1,5 +1,5 @@
 {
-  "_note": "Cộng đồng ngoài game. zalo (chủ dự án xin 28/10/2026): nút cạnh nút quay clip mở bảng có link nhóm Zalo để mọi người vào thảo luận; quà tham gia 1 viên ngọc cấp gem_level, người chơi chọn loại, mỗi bản lưu nhận một lần (save.quaZalo). Zalo không cho hỏi ai đã vào nhóm, nên bấm mở link là nhận. on: false thì ẩn nút. Code ở src/ui/zalo.js. feedback (chủ dự án xin 29/10/2026): hai nút Báo lỗi, Đề xuất cạnh nút Zalo; gửi tên + ảnh chứng minh (tự chụp màn game, đổi được ảnh trong máy) + mô tả thêm, máy tự gắn bối cảnh; lưu ở máy chủ (migration 20261029030000_p2d_gop_y), Claude duyệt mỗi giờ. Code ở src/ui/feedback-panel.js, src/ui/feedback-shot.js, src/net/feedback.js.",
+  "_note": "Cộng đồng ngoài game. zalo (chủ dự án xin 28/10/2026): nút cạnh nút quay clip mở bảng có link nhóm Zalo để mọi người vào thảo luận; quà tham gia 1 viên ngọc cấp gem_level, người chơi chọn loại, mỗi bản lưu nhận một lần (save.quaZalo). Zalo không cho hỏi ai đã vào nhóm, nên bấm mở link là nhận. discord: link mời Discord nằm trong menu Thư, mở tab mới, không tặng quà. on: false thì ẩn link. Code menu ở src/ui/hop-thu.js. feedback (chủ dự án xin 29/10/2026): hai nút Báo lỗi, Đề xuất cạnh nút Zalo; gửi tên + ảnh chứng minh (tự chụp màn game, đổi được ảnh trong máy) + mô tả thêm, máy tự gắn bối cảnh; lưu ở máy chủ (migration 20261029030000_p2d_gop_y), Claude duyệt mỗi giờ. Code ở src/ui/feedback-panel.js, src/ui/feedback-shot.js, src/net/feedback.js.",
   "zalo": {
     "on": true,
     "url": "https://zalo.me/g/6sujvfn6rfymt0o3sngx",
@@ -18,6 +18,11 @@
       "done": "Bạn đã nhận quà tham gia rồi.",
       "close": "Đóng"
     }
+  },
+  "discord": {
+    "on": true,
+    "url": "https://discord.gg/ua7NH4Yauv",
+    "label": "Discord"
   },
   "tiktok": {
     "_note": "Kênh TikTok của game (chủ dự án gửi 10/11/2026 02:39): nút TikTok trên màn hình bên phải nút Thư (data/menu.json → hud, src/ui/hud-order.js), chạm là mở kênh. Không tặng quà (CH Play: tránh kiểu theo dõi để nhận quà). on: false thì ẩn.",

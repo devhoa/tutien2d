@@ -72,3 +72,9 @@ Chủ dự án không muốn phải chạy qua từng tab báo việc. Nên mọ
 - Mỗi món vẫn khởi tạo đúng một dòng; trần số dòng vẫn bốc độc lập, nên các dòng còn lại phải mở bằng Tẩy Luyện. Rương Tiên giữ nguyên cách bốc màu ngẫu nhiên.
 - Bài thử lưu trước và sau migration đạt. Gọi RPC mua rương trong giao dịch hoàn tác trả về đúng một dòng `thuong-co` ở bậc cao nhất; trần số dòng vẫn được bốc riêng. Thử đăng ký tài khoản kiểm tra mới và đăng nhập đạt.
 - Đã bổ sung kiểm tra hồi quy và cập nhật `docs/03-CAU-TRUC.md`. `node tools/ruong-tien-ngoc.test.mjs` và `node tools/check.mjs` đạt trong checkout riêng.
+
+## Bàn giao: Link Discord trong menu Thư
+
+- Thêm link mời Discord `https://discord.gg/ua7NH4Yauv` thành hàng riêng sau Zalo trong menu Thư; mở tab mới và không kèm quà.
+- Bật/tắt link bằng `data/community.json → discord.on`; kiểm tra bằng `node tools/check.mjs`.
+- Chủ dự án đã duyệt đẩy lên GitHub và triển khai trong phiên 26/11/2026.

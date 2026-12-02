@@ -86,6 +86,7 @@ body #hud .hud-btns > button.tron#hud-thu.co { background: radial-gradient(circl
 .ht-row::before { content: ''; flex: none; width: 24px; height: 20px; background: var(--ico) center / contain no-repeat; image-rendering: auto; }
 .ht-row[data-k="btn-inbox"] { --ico: url("assets/art/ui-k-i-thu.png"); }
 .ht-row[data-k="btn-zalo"] { --ico: url("assets/art/ui-k-i-dao-huu.png"); }
+.ht-row[data-k="discord"]::before { content: "\2197"; background: none; color: #a7b3ff; font: 700 17px/20px var(--f-body); text-align: center; }
 .ht-row[data-k="btn-fb-de_xuat"] { --ico: url("assets/art/ui-k-i-de-xuat.png"); }
 .ht-row[data-k="btn-fb-loi"] { --ico: url("assets/art/ui-k-i-loi.png"); }
 a.ht-row { text-decoration: none; }
