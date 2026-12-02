@@ -65,3 +65,10 @@ Chủ dự án không muốn phải chạy qua từng tab báo việc. Nên mọ
 - Tên PR ghi mảng bị đụng, ví dụ `Sửa báo cáo #9 [đụng B: data/story.json]`, để tab chủ mảng biết mà kéo về.
 - Vẫn giữ: đổi cơ sở dữ liệu thật phải chủ dự án duyệt (luật trong `CLAUDE.md`); chức năng mới, đổi lối chơi, kinh tế thì hỏi chủ dự án trước.
 - Việc lớn của từng mảng (nội dung mới, hình mới, máy chủ mới) vẫn do tab chủ mảng làm khi chủ dự án mở tab đó. Issue chỉ dùng để ghi lại việc lớn, gắn nhãn `mang-A` / `mang-B` / `mang-C` / `mang-D`; mỗi tab đầu phiên xem issue nhãn mình (`gh api "repos/devhoa/tutien2d/issues?labels=mang-X"`).
+
+## Bàn giao: Dòng trang bị rương Thượng Cổ
+
+- Đã thêm và áp migration `20261202050000_p2d_ruong_thuong_co_dong.sql`: chỉ dòng chỉ số đầu tiên của rương Thượng Cổ được ép lên bậc Thượng Cổ cao nhất; chỉ số và giá trị vẫn bốc ngẫu nhiên.
+- Mỗi món vẫn khởi tạo đúng một dòng; trần số dòng vẫn bốc độc lập, nên các dòng còn lại phải mở bằng Tẩy Luyện. Rương Tiên giữ nguyên cách bốc màu ngẫu nhiên.
+- Bài thử lưu trước và sau migration đạt. Gọi RPC mua rương trong giao dịch hoàn tác trả về đúng một dòng `thuong-co` ở bậc cao nhất; trần số dòng vẫn được bốc riêng. Thử đăng ký tài khoản kiểm tra mới và đăng nhập đạt.
+- Đã bổ sung kiểm tra hồi quy và cập nhật `docs/03-CAU-TRUC.md`. `node tools/ruong-tien-ngoc.test.mjs` và `node tools/check.mjs` đạt trong checkout riêng.
