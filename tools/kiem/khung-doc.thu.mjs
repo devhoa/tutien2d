@@ -29,7 +29,7 @@ await ctx.route(/posthog/, r => r.abort());
   await ctx.addInitScript(s => { try { localStorage.setItem('p2d.save.v1:guest', s); } catch { /* không có bộ nhớ */ } }, JSON.stringify(save));
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto(`http://localhost:${PORT}/?thu=1`);
+  await p.goto(`http://localhost:${PORT}/?thu=1&khung=phone`);
   await p.waitForFunction(() => document.querySelector('iframe.khung-doc'), null, { timeout: 15000 });
   await p.waitForTimeout(1500);
   const fr = p.frames().find(f => f.url().includes('khung=trong'));

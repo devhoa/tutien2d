@@ -51,6 +51,9 @@ jobs:
       # Khung dọc trên máy tính (23/11/2026 22:02): luôn 390 × 844 như điện thoại, phóng vừa màn, vẽ đúng số điểm màn hình, chuột / phím đi qua
       - run: node ../tools/kiem/khung-doc.thu.mjs
         working-directory: _site
+      # Giao diện thích ứng: PC toàn cửa sổ, điện thoại dọc/ngang, HUD và canvas theo viewport
+      - run: node ../tools/kiem/responsive.thu.mjs
+        working-directory: _site
       # CSKH 25/11/2026: khung Sắp xếp giao diện đè lên không che nút Lưu / Huỷ; thiếu công pháp khởi đầu thì vào game tự nhận
       - run: node ../tools/kiem/sap-cong-phap.thu.mjs
         working-directory: _site

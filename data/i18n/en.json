@@ -6035,5 +6035,12 @@
 "Thân thể tái tạo xong.": "Body rebuilt.",
 "{name} hoá Nguyên Anh thoát thân. Hạ thêm lần nữa mới tính.": "{name} escaped as a Nascent Soul. Strike them down once more for it to count.",
 "{name} hoá Nguyên Anh thoát thân.": "{name} escaped as a Nascent Soul.",
-"Thiên đạo chưa mở đường Hóa Thần: trăm đạo thiên lôi giáng xuống đánh tan. Linh khí vẫn còn nguyên, chờ ngày cửa trời mở.": "The Heavenly Dao has not yet opened the road to Deity Transformation: a hundred bolts of heavenly lightning come down and scatter you. Your spirit qi is untouched; wait for the day the gate of heaven opens."
+"Thiên đạo chưa mở đường Hóa Thần: trăm đạo thiên lôi giáng xuống đánh tan. Linh khí vẫn còn nguyên, chờ ngày cửa trời mở.": "The Heavenly Dao has not yet opened the road to Deity Transformation: a hundred bolts of heavenly lightning come down and scatter you. Your spirit qi is untouched; wait for the day the gate of heaven opens.",
+"Giao diện màn hình": "Screen layout",
+"Điện thoại và máy tính bảng tự đổi bố cục theo hướng màn hình. Xoay máy để đổi giữa dọc và ngang.": "Phones and tablets automatically switch layouts based on screen orientation. Rotate your device to switch between portrait and landscape.",
+"Máy tính đang dùng toàn bộ cửa sổ. Có thể bật khung điện thoại để xem trước giao diện 390 × 844; game sẽ tải lại và lưu tiến độ trước.": "The game is using the full desktop window. Turn on the phone frame to preview the 390 × 844 layout; the game will reload after saving your progress.",
+"Đang xem trước trong khung điện thoại 390 × 844. Tắt để trở lại toàn bộ cửa sổ; game sẽ tải lại và lưu tiến độ trước.": "Previewing the 390 × 844 phone frame. Turn it off to return to the full window; the game will reload after saving your progress.",
+"Xem khung điện thoại": "Preview phone frame",
+"Dùng toàn bộ cửa sổ": "Use full window",
+"Không lưu được thiết lập màn hình trên thiết bị này.": "Could not save the display setting on this device."
 }

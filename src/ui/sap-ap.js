@@ -5,7 +5,7 @@
 // Lưu trong máy (localStorage "p2d.sap"), màn dọc và màn ngang riêng. Không có gì đã lưu thì không đụng tới giao diện.
 const KEY = 'p2d.sap';
 
-export const sapMode = () => (innerWidth > innerHeight && innerHeight < 520 ? 'ngang' : 'doc');   // cùng điều kiện với src/ui/hud-ngang.css
+export const sapMode = () => (innerWidth > innerHeight ? 'ngang' : 'doc');   // cùng điều kiện với src/ui/hud-ngang.css
 export function sapLoad() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
 export function sapStore(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch { return false; } }
 
