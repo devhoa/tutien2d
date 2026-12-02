@@ -121,7 +121,8 @@ async function checkDesktopPreviewSetting(run) {
 
   const frame = page.frameLocator('iframe.khung-doc');
   const guest = frame.locator('#btn-guest');
-  if (await guest.count() && await guest.isVisible()) await guest.click();
+  await guest.waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
+  if (await guest.isVisible().catch(() => false)) await guest.click();
   await page.waitForTimeout(500);
   const continueButton = frame.locator('#hen-mai .m-ok');
   if (await continueButton.count() && await continueButton.isVisible()) await continueButton.click();
