@@ -5,6 +5,7 @@ import { grant } from './daily.js';
 import { owned, grantOutfit } from './fashion.js';
 import { newKey } from './inst.js';
 import { PB, pbAdd } from './phap-bao.js';
+import { bagCap, itemName } from './items.js';
 
 const T = game => game.data.topup;
 const DAY = 86400000;
@@ -51,7 +52,11 @@ export async function claimCard(game) {
 }
 
 export const shopOwned = (game, x) => !!x.outfit && !x.nhieu && owned(game, x.outfit);   // nhieu: mua thêm được nhiều bản (chủ dự án 24/11/2026)
-export const shopFull = (game, x) => !!x.give?.phap_bao_grade && (game.save.phapBao?.items?.length || 0) >= (PB(game).drop?.max || 30);
+export const shopFull = (game, x) => {
+  if (x.give?.phap_bao_grade) return (game.save.phapBao?.items?.length || 0) >= (PB(game).drop?.max || 30);
+  if (['tien', 'thuong-co'].includes(x.give?.item)) return (game.save.bag?.length || 0) >= bagCap(game.data, game.save);
+  return false;
+};
 // Bộ chỉ một giới (fashion only, vd Tử Liềm Y chỉ nữ): người giới khác không mua được (mua thì nhận bản không mặc được)
 export const shopWrongLook = (game, x) => { const o = x.outfit && game.data.fashion.list[x.outfit]?.only; return !!o && o !== versionsLook(game); };
 const versionsLook = game => (game.data.heroes.list[game.save?.look] ? game.save.look : game.data.heroes.default);
@@ -95,6 +100,19 @@ export async function buyTn(game, id) {
     try {
       const k = await calls(), khoa = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
       let got = null;
+      if (['tien', 'thuong-co'].includes(x.give?.item)) {
+        await game.cloud.run(() => k.buyGear(id, khoa), r => {
+          s.tn = r.tn;
+          s.bag ??= [];
+          s.bag.push(r.item);
+          s.nextUid = Math.max(s.nextUid || 1, r.item.uid + 1);
+          game.refreshStats?.();
+          game.newItems = (game.newItems || 0) + 1;
+          got = [`[${game.data.items.rarities.find(q => q.id === r.item.rarity)?.name || r.item.rarity}] ${itemName(game.data, r.item)}`];
+          game.persist();
+        });
+        return got;
+      }
       await game.cloud.run(() => k.buy(id, khoa), r => { s.tn = r.tn; if (r.thu_lenh != null) game.thuLenh = r.thu_lenh; got = give(r); game.persist(); });
       return got;
     } finally { dangDoi = false; }
