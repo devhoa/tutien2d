@@ -24,8 +24,9 @@ về bản trước ngay (mục 3).
 node tools/kiem/thu-luu.mjs   # in SQL, dán vào execute_sql
 ```
 
-SQL chạy trong một giao dịch có ROLLBACK: đóng vai tài khoản thử `claude_kiem` (bảng Người chơi bỏ qua tài khoản `claude_*`), gọi `p2d_luu2`
-với túi đồ đủ mọi phẩm trong `data/items.json → rarities`. Đạt khi trả về `{"pb": ...}` (món chưa ký bị gỡ trong `sua.roi` là đúng luật);
+SQL chạy trong một giao dịch có ROLLBACK: đóng vai tài khoản thử `claude_kiem` (bảng Người chơi bỏ qua tài khoản `claude_*`), tạo bản lưu
+khởi đầu tạm nếu tài khoản chưa có nhân vật, rồi gọi `p2d_luu2` với túi đồ đủ mọi phẩm trong `data/items.json → rarities`.
+Đạt khi lần lưu thử trả về `{"pb": ...}` (món chưa ký bị gỡ trong `sua.roi` là đúng luật);
 lỗi như `do_sai` là trượt, không áp. Không gì được ghi lại. Không gửi món chưa ký qua mạng thật: bộ chống hack khoá tài khoản ngay
 (20/11/2026 00:2x tài khoản thử đã bị khoá đúng như vậy, bằng chứng bộ chống hack chạy). Chạy cả TRƯỚC khi áp (máy chủ cũ phải nhận dữ liệu
 máy khách mới) và SAU khi áp. Thêm loại dữ liệu mới (phẩm, loại món, khoá trong bản lưu) thì tìm mọi hàm máy chủ còn danh sách cứng loại đó
