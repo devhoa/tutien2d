@@ -4164,6 +4164,8 @@
 "Thiên Phạt": "Heavenly Punishment",
 "Tụ lực 2,5 giây, sét bốn phương dồn thành quả cầu trắng chói rồi nổ tung, mười tia sét toả tám phương lướt qua kẻ địch. Mỗi mục tiêu chịu tổng 15 lần đánh thường, trúng sét choáng 0,3 giây. Bất tử khi tụ lực.": "Charge for 2.5 seconds as lightning from all directions condenses into a blinding white orb, then it bursts: ten bolts streak out in every direction through your foes. Each target takes 15× a normal attack in total and is stunned for 0.3 seconds. Invincible while charging.",
 "Túi đồ đầy: còn {n} thư có trang bị chưa nhận được. Bán bớt đồ trong Túi đồ (Bán nhanh) rồi chạm nhận lại.": "Bag is full: {n} mail with equipment can't be received yet. Sell some items in the Bag (Quick sell), then tap to claim again.",
+"Túi đồ đã đầy": "Equipment bag is full",
+"Túi pháp bảo đã đầy": "Artifact bag is full",
 "Hạ {n} quái bất kỳ (việc lớn)": "Defeat {n} monsters of any kind (big task)",
 "Khảm {n} viên ngọc vào trang bị": "Socket {n} gem into equipment",
 "Ghép ngọc {n} lần": "Combine gems {n} time(s)",

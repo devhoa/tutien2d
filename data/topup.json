@@ -130,6 +130,8 @@
  "soon": "Sắp mở",
  "poor": "Chưa đủ Tiên Ngọc.",
  "busy": "Máy chủ đang bận, thử lại sau nhé.",
+ "bag_full": "Túi đồ đã đầy",
+ "phap_bao_full": "Túi pháp bảo đã đầy",
  "odds": {
   "_note": "Công bố tỉ lệ cho món may rủi đổi bằng Tiên Ngọc (luật CH Play: phải hiện trước khi mua). Số tính từ data/items.json lúc chạy (game/odds.js), không gõ tay.",
   "head": "Tỉ lệ:",

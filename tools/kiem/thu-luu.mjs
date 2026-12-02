@@ -14,6 +14,9 @@ console.log(`begin;
 update auth.users set banned_until = null where id = ${who};
 select set_config('request.jwt.claims', json_build_object('sub', ${who}, 'role', 'authenticated')::text, true);
 set local role authenticated;
+select case when not exists (select 1 from public.p2d_nhan_vat where user_id = auth.uid())
+  then public.p2d_luu2(jsonb_build_object('realm', 0, 'layer', 1, 'qi', 0, 'step', 0), null)
+  else null::jsonb end as tao_ban_luu_thu;
 select public.p2d_luu2(
   (select data || jsonb_build_object('bag', (select jsonb_agg(jsonb_build_object('uid', 910000 + i, 'base', '${base}', 'rarity', r, 'lvl', 1, 'lines', '[]'::jsonb, 'sockets', '[]'::jsonb))
      from unnest(array[${rar}]) with ordinality as t(r, i))) from public.p2d_nhan_vat where user_id = auth.uid()),

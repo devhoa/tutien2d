@@ -49,7 +49,7 @@ export function createTopupPanel(game) {
     if (x.per_day) c.append(el('small', 'tp-shop-limit', T.left.replace('{n}', Math.min(left, x.per_day)).replace('{max}', x.per_day)));
     const action = have ? el('small', 'tp-shop-status', T.owned)
       : shopWrongLook(game, x) ? el('small', 'tp-shop-status', T.wrong_look)
-      : shopFull(game, x) ? el('small', 'tp-shop-status', 'Túi pháp bảo đã đầy')
+      : shopFull(game, x) ? el('small', 'tp-shop-status', g.phap_bao_grade ? T.phap_bao_full : T.bag_full)
       : left <= 0 ? el('small', 'tp-shop-status', T.limit)
       : btn(T.buy, async () => {
         const got = await buyTn(game, x.id);

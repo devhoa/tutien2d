@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { kyCfg, bcCfg, tnCfg, maCfg, tcCfg, lkCfg, cauCfg, sameJson } from './ky-cfg.mjs';
+import { kyCfg, bcCfg, tnCfg, tnItemCfg, maCfg, tcCfg, lkCfg, cauCfg, sameJson } from './ky-cfg.mjs';
 import { bangLkThat } from './lk-that.mjs';
 
 const errors = [];
@@ -211,6 +211,9 @@ try {
   // Tiềm năng, sách Kỹ năng: máy chủ quay huyết mạch và kiểm sách theo bảng p2d_ky_cfg dòng 'tn' (tools/ky-cfg.mjs tn dựng); đổi tộc, điểm, kỹ năng, mốc, bước truyện thì thêm migration mới
   { const m = lastWith(/insert into public\.p2d_ky_cfg[^;]*values \('tn'/).match(/values \('tn', '(\{[^']*\})'::jsonb\)/);
     need(m && sameJson(JSON.parse(m[1]), tnCfg(read)), 'tiem-nang / ky-nang / story: số khác bảng p2d_ky_cfg dòng tn trên máy chủ; chạy node tools/ky-cfg.mjs tn rồi thêm migration mới'); }
+  // Rương Tiên Ngọc: máy chủ tự bốc và ký trang bị; danh sách gốc, chỉ số chính và trọng số phải khớp items.json.
+  { const m = lastWith(/insert into public\.p2d_ky_cfg[^;]*values\s*\('tn_item'/).match(/values\s*\('tn_item', '(\{[^']*\})'::jsonb\)/);
+    need(m && sameJson(JSON.parse(m[1]), tnItemCfg(read)), 'rương Tiên Ngọc: danh sách trang bị máy chủ khác items.json; chạy node tools/ky-cfg.mjs tn_item rồi thêm migration mới'); }
   // Thể chất: máy chủ quay theo bảng p2d_ky_cfg dòng 'tc' (tools/ky-cfg.mjs tc dựng); đổi tỉ lệ phẩm, thêm bớt thể chất, đổi cảnh giới mở thì thêm migration mới (tools/the-chat-sql.py)
   { const m = lastWith(/insert into public\.p2d_ky_cfg[^;]*values \('tc'/).match(/values \('tc', '(\{[^']*\})'::jsonb\)/);
     need(m && sameJson(JSON.parse(m[1]), tcCfg(read)), 'the-chat: tỉ lệ phẩm, danh sách thể chất hoặc cảnh giới mở khác bảng p2d_ky_cfg dòng tc trên máy chủ; chạy python3 tools/the-chat-sql.py thành migration mới'); }
@@ -528,7 +531,7 @@ errors.push(...(await import('./quai-chung.mjs')).soat());
 
 // Trang ẩn thì tắt tiếng (src/core/audio.js), treo máy không làm gì thì về màn đăng nhập (src/game/treo-may.js), bảng Công pháp hiện số thật
 // sau trần (src/game/cong-phap-that.js); chủ dự án 23/11/2026 12:43
-for (const t of ['am-thanh-an', 'treo-may', 'cong-phap-that', 'tran-chi-so', 'ho-so', 'luc-chien', 'truyen-tong', 'pvp-yeu', 'phong-hao', 'cau-ca', 'kham-tot-nhat', 'auto-ve-cho', 'kham-thu-tut']) {   // cau-ca: câu cá (24/11/2026)   // tran-chi-so: chữ "trần" của chỉ số % (23/11/2026 19:1x); truyen-tong: pháp trận truyền tống (23/11/2026 19:31); pvp-yeu: hạ người kém một đại cảnh giới không ai mất / được gì (23/11/2026 20:4x)   // phong-hao: phong hào trước tên theo hạng bảng Sức mạnh / Ma hóa (23/11/2026 22:47)
+for (const t of ['am-thanh-an', 'treo-may', 'cong-phap-that', 'tran-chi-so', 'ho-so', 'luc-chien', 'truyen-tong', 'pvp-yeu', 'phong-hao', 'cau-ca', 'kham-tot-nhat', 'auto-ve-cho', 'kham-thu-tut', 'ruong-tien-ngoc']) {   // cau-ca: câu cá (24/11/2026)   // tran-chi-so: chữ "trần" của chỉ số % (23/11/2026 19:1x); truyen-tong: pháp trận truyền tống (23/11/2026 19:31); pvp-yeu: hạ người kém một đại cảnh giới không ai mất / được gì (23/11/2026 20:4x)   // phong-hao: phong hào trước tên theo hạng bảng Sức mạnh / Ma hóa (23/11/2026 22:47)
   const r = spawnSync(process.execPath, [join('tools', `${t}.test.mjs`)], { encoding: 'utf8' });
   if (r.status !== 0) errors.push(`${t}: bài thử trượt — ${(r.stderr || r.stdout).trim().split('\n').filter(l => /Assertion|Error|message/.test(l)).slice(0, 3).join(' | ')}`);
 }
