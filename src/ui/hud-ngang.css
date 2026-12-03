@@ -1,11 +1,24 @@
-/* Bố cục lúc điện thoại cầm ngang (chủ dự án 19/11/2026 01:02: chơi được cả dọc lẫn ngang, ưu tiên Samsung Galaxy S22 cầm ngang 780 × 360 điểm).
-   Nạp sau src/ui/hud-bang.css và src/ui/hud-khung.css (src/ui/hud-bang.js), chỉ áp khi màn ngang và thấp (dưới 520 điểm: điện thoại, không phải máy tính).
+/* Bố cục màn ngang cho điện thoại, máy tính bảng và PC toàn cửa sổ.
+   Nạp sau src/ui/hud-bang.css và src/ui/hud-khung.css (src/ui/hud-bang.js), áp dụng theo hướng màn hình.
    Hai kiểu, chọn ở data/menu.json → hud.ngang (body.ngang-a / body.ngang-b); 01:18 chủ dự án xem ảnh bản đầu rồi dặn:
    a: bốn khung ở bốn góc, giữa trống: trên trái thẻ nhân vật và chỉ số, trên phải ô chức năng và bản đồ; dưới trái Túi đồ, Đan, Cưỡi, Bay, chat;
       dưới phải pháp bảo, Đánh. Nút, thanh vẫn đặt theo toạ độ trên tấm khung gốc (hud-khung.css, --s), nhóm bên phải dời sang mép phải bằng --L riêng.
    b: hai bảng như cầm dọc nhưng thấp, kéo hết bề ngang: mọi thứ xếp một hàng (bảng trên cao 62, bảng dưới cao 58).
    Khung các ô dùng tấm khung tím cắt 9 mảnh của bảng dưới (ui-kg-bang.webp). Máy quay lúc cầm ngang: data/config.json → view_tiles_ngang. */
+@media (orientation: landscape) and (min-height: 521px) and (max-height: 700px) {
+  html body.hud-bang.ngang-a { --nk: 0.78 !important; }
+}
+@media (orientation: landscape) and (min-height: 701px) and (max-height: 900px) {
+  html body.hud-bang.ngang-a { --nk: 0.9 !important; }
+}
+@media (orientation: landscape) and (min-height: 901px) {
+  html body.hud-bang.ngang-a { --nk: 1 !important; }
+}
 @media (orientation: landscape) and (max-height: 520px) {
+  html body.hud-bang.ngang-a { --nk: 0.72 !important; }
+}
+
+@media (orientation: landscape) {
   html body.hud-bang { --khung: url("../../assets/art/ui-kg-bang.webp"); }
 
   /* ================= kiểu a: bốn khung ================= */

@@ -78,3 +78,9 @@ Chủ dự án không muốn phải chạy qua từng tab báo việc. Nên mọ
 - Thêm link mời Discord `https://discord.gg/ua7NH4Yauv` thành hàng riêng sau Zalo trong menu Thư; mở tab mới và không kèm quà.
 - Bật/tắt link bằng `data/community.json → discord.on`; kiểm tra bằng `node tools/check.mjs`.
 - Chủ dự án đã duyệt đẩy lên GitHub và triển khai trong phiên 26/11/2026.
+
+## Bàn giao: Thử giao diện responsive local
+
+- PC mặc định dùng toàn bộ cửa sổ; Menu → Giao diện màn hình bật/tắt xem trước khung 390 × 844 (lưu theo máy), còn `?khung=phone` là đường tắt. Điện thoại và máy tính bảng không còn bị chặn khi xoay ngang; HUD ngang tự áp theo hướng màn hình.
+- Kiểm tra local bằng `node tools/kiem/responsive.thu.mjs` và `node tools/kiem/khung-doc.thu.mjs` (chạy tại thư mục gốc hoặc thư mục build `_site`).
+- Đã sửa mã trong checkout local trên nhánh `feat/responsive-fullscreen-layout`; chưa đẩy GitHub, tạo PR, gộp hay triển khai. Chờ anh thử trên thiết bị thật trước khi phát hành.

@@ -1,21 +1,30 @@
-// Khung dọc cố định trên máy tính (chủ dự án 23/11/2026 03:31: "để khung màn hình cố định cho mọi máy kể cả bản web trên máy tính như màn
-// hình tôi đang chơi; máy tính hình ngang thì 2 bên thành viền đen, ở giữa vẫn là game màn hình dọc, vì trên máy tính mắc khá nhiều lỗi";
-// bảng chọn "Máy tính"). Máy dùng chuột (hover + pointer fine), không nằm trong khung khác: trang ngoài chỉ còn nền đen và một khung (iframe)
-// dọc ở giữa, tỉ lệ màn điện thoại của chủ dự án 390 × 844; game chạy trong khung, tưởng mình đang ở một điện thoại màn dọc nên bố cục,
-// tầm nhìn y như bản điện thoại (bố cục màn ngang src/ui/hud-ngang.css không còn dùng trên máy tính). Điện thoại, máy tính bảng giữ nguyên.
-// Trong khung có tham số khung=trong (không lồng thêm khung); ?khung=0 thì chơi cả màn như cũ (thử, đo).
-// Nạp đầu tiên ở src/ui/man-dau.js và src/main.js: trang ngoài không chạy màn tải, không nạp game.
-// 23/11/2026 22:02 (chủ dự án gửi ảnh máy tính của người chơi: "trên máy đth thì ok rồi mà trên máy tính nó vỡ khung với hình"): trước
-// đây khung rộng theo chiều cao màn (laptop 1366 × 657 chỉ còn 304 điểm, hẹp hơn mọi điện thoại) nên bố cục co lại: chữ chỉ số bị cắt
-// "Bạo…", Lực chiến mất số, tên đè hình. Nay khung LUÔN là 390 × 844 điểm như điện thoại, phóng to / thu nhỏ cả khung cho vừa màn
-// (transform scale), và trong khung độ phân giải vẽ nhân theo đúng hệ số đó (devicePixelRatio) để hình vẽ ra đúng số điểm màn hình, nét
-// như điện thoại.
+// PC mặc định dùng toàn bộ cửa sổ. ?khung=phone bật chế độ xem trước khung điện thoại 390 × 844.
 const W = 390, H = 844;
+const KEY_XEM_TRUOC = 'p2d.giao-dien.xem-truoc-phone';
 const q = new URLSearchParams(location.search);
 const mayTinh = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
 let tren = false;
 try { tren = window.top !== window; } catch { tren = true; }
-export const laKhungNgoai = mayTinh && !tren && !q.has('khung');
+let xemTruoc = q.get('khung') === 'phone';
+if (!q.has('khung')) {
+  try { xemTruoc = localStorage.getItem(KEY_XEM_TRUOC) === '1'; } catch { /* không có bộ nhớ: mặc định toàn cửa sổ */ }
+}
+export const laKhungNgoai = mayTinh && !tren && xemTruoc;
+
+export function phonePreviewEnabled() {
+  try {
+    const topUrl = new URL(window.top.location.href);
+    if (topUrl.searchParams.has('khung')) return topUrl.searchParams.get('khung') === 'phone';
+  } catch { /* trong iframe khác nguồn: dùng thiết lập lưu tại máy */ }
+  try { return localStorage.getItem(KEY_XEM_TRUOC) === '1'; } catch { return false; }
+}
+
+export function setPhonePreview(on) {
+  localStorage.setItem(KEY_XEM_TRUOC, on ? '1' : '0');
+  const topUrl = new URL(window.top.location.href);
+  topUrl.searchParams.delete('khung');
+  window.top.location.assign(topUrl.href);
+}
 
 if (laKhungNgoai) {
   const dung = () => {

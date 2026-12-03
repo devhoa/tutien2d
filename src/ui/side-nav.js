@@ -10,6 +10,7 @@ import { renderPilotOpts } from './pilot-tab.js';
 import { renderCodePane } from './ma-qua.js';
 import { every } from '../core/ticker.js';   // trang ẩn thì bỏ lượt
 import { renderLang } from './lang-pick.js';
+import { phonePreviewEnabled, setPhonePreview } from '../core/khung-doc.js';
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -74,6 +75,20 @@ export function createSideNav(game) {
     } else if (it.pin) {   // Tiết kiệm pin (góp ý #188, src/core/perf.js): lưu theo máy
       const on = !!game.perf?.pin;
       body.append(card(on ? '#5fd07a' : '#c8c4d0', it.label, [on ? it.on : it.off], mini(on ? it.btn_off : it.btn_on, () => game.perf?.datPin(!on))));
+    } else if (it.screen) {
+      const mayTinh = matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!mayTinh) body.append(card('#7ab8ff', it.label, [it.auto_text]));
+      else {
+        const preview = phonePreviewEnabled();
+        const text = preview ? it.pc_preview : it.pc_full;
+        const toggle = mini(preview ? it.btn_full : it.btn_preview, () => {
+          game.persist();
+          Promise.resolve(game.cloud?.flush?.())
+            .then(() => setPhonePreview(!preview))
+            .catch(() => game.toast(it.error, 3));
+        });
+        body.append(card(preview ? '#5fd07a' : '#c8c4d0', it.label, [text], toggle));
+      }
     } else if (it.relog) {   // Đổi tài khoản (chủ dự án 05/11/2026): lưu, đăng xuất, về màn đăng nhập
       body.append(card('#7ab8ff', it.label, [it.text], mini(sure === it.id ? it.sure : it.btn, () => {
         if (sure !== it.id) { sure = it.id; return; }
