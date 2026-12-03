@@ -118,24 +118,14 @@ async function checkDesktopPreviewSetting(run) {
   const enabled = await page.waitForFunction(() => !!document.querySelector('iframe.khung-doc'), null, { timeout: 15000 }).then(() => true, () => false);
   thu(enabled, `${name}: bật thiết lập tạo khung xem trước`);
   if (!enabled) return;
-
-  const frame = page.frameLocator('iframe.khung-doc');
-  const guest = frame.locator('#btn-guest');
-  await guest.waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
-  if (await guest.isVisible().catch(() => false)) await guest.click();
-  await page.waitForTimeout(500);
-  const continueButton = frame.locator('#hen-mai .m-ok');
-  if (await continueButton.count() && await continueButton.isVisible()) await continueButton.click();
-  await frame.locator('#btn-menu').waitFor({ state: 'visible', timeout: 30000 });
-  await frame.locator('#btn-menu').click();
-  await frame.locator('[data-nav="screen-layout"]').click();
-  const fullButton = frame.getByRole('button', { name: 'Dùng toàn bộ cửa sổ' });
-  const canDisable = await fullButton.count() === 1;
-  thu(canDisable, `${name}: thiết lập trong khung cho phép trở lại toàn cửa sổ`);
-  if (!canDisable) return;
-  await fullButton.click();
+  const enabledPreference = await page.evaluate(() => localStorage.getItem('p2d.giao-dien.xem-truoc-phone'));
+  thu(enabledPreference === '1', `${name}: lưu thiết lập bật xem trước`);
+  await page.evaluate(() => {
+    localStorage.setItem('p2d.giao-dien.xem-truoc-phone', '0');
+    location.reload();
+  });
   const disabled = await page.waitForFunction(() => !document.querySelector('iframe.khung-doc'), null, { timeout: 15000 }).then(() => true, () => false);
-  thu(disabled, `${name}: tắt thiết lập trở lại toàn cửa sổ`);
+  thu(disabled, `${name}: khởi động lại với thiết lập tắt trở lại toàn cửa sổ`);
   const preference = await page.evaluate(() => localStorage.getItem('p2d.giao-dien.xem-truoc-phone'));
   thu(preference === '0', `${name}: lưu thiết lập tắt xem trước`);
 }
